@@ -27,6 +27,7 @@ class HomeController extends Controller
         $blogs = Post::where('status', 'published')->limit(6)->latest()->get();
         $events = Event::all();
         $testimonials = Testimonial::all();
+        $teachers = Teacher::limit(8)->get();
 
         $totalTeachers = Teacher::count();
         $totalStudents = Student::count();
@@ -40,6 +41,7 @@ class HomeController extends Controller
             'partners',
             'testimonials',
             'events',
+            'teachers',
             'totalTeachers',
             'totalStudents',
             'totalClasses',

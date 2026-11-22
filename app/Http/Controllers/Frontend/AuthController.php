@@ -71,7 +71,7 @@ class AuthController extends Controller
 
         Alert::success('Berhasil!', 'Registrasi berhasil, silakan login.');
 
-        return redirect('/users/login');
+        return redirect()->route('login');
     }
 
     function logout()

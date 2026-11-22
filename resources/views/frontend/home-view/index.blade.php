@@ -1,353 +1,429 @@
 @extends('frontend._partials.main')
 
-
 @section('main-content')
     <!--==============================
-                                                                                                                                                                                                                                                                                                            Hero Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
-    <div class="th-hero-wrapper hero-14" data-bg-src="{{ asset('frontend') }}/img/update1/bg/category_bg_1.jpg" id="hero">
+        1. Architectural Bento Hero + 4-Card Metrics Grid
+    ==============================-->
+    <section class="ed-hero-wrapper" aria-labelledby="hero-heading">
         <div class="container">
-            <div class="row align-items-center">
-                <!-- Kolom Teks -->
-                <div class="col-lg-6">
-                    <div class="hero-style14 pt-100 pb-100">
-                        <span class="hero-name">{{ $settings['site_name'] }}</span>
-                        <h1 class="hero-title">Memberikan yang</h1>
-                        <h1 class="hero-title">Terbaik Bagi Siswa</h1>
-                        <p class="hero-text">{{ strip_tags($settings['description_sort']) }}</p>
-                        <div class="btn-group">
-                            <a href="{{ route('profileSchool') }}" class="th-btn">Lihat Selengkapnya<i class="fas fa-long-arrow-right ms-2"></i></a>
+            <!-- Top Bento Split -->
+            <div class="ed-bento-hero">
+                <!-- Left Cell: Architectural Forest Hero Panel -->
+                <div class="ed-bento-hero-primary">
+                    <div class="ed-bento-hero-content">
+                        <div class="ed-live-badge">
+                            <span class="ed-live-dot" aria-hidden="true"></span>
+                            <span>Penerimaan Peserta Didik Baru {{ date('Y') }}</span>
+                        </div>
+
+                        <h1 id="hero-heading" class="ed-bento-hero-title">
+                            Memberikan Pendidikan <span class="ed-highlight-amber">Terbaik &amp; Berkarakter</span> Bagi Siswa
+                        </h1>
+
+                        <p class="ed-bento-hero-desc">
+                            {{ strip_tags($settings['description_sort']) ?: 'SMP Islam Nurul Ulum Kemiri memadukan keunggulan akademik nasional, pembinaan akhlakul karimah, serta lingkungan belajar modern yang inklusif.' }}
+                        </p>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <a href="{{ route('ppdb') }}" class="th-btn style3">
+                                Daftar PPDB {{ date('Y') }} <i class="far fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <a href="{{ route('profileSchool') }}" class="ed-btn-glass">
+                                Jelajahi Profil Sekolah
+                            </a>
                         </div>
                     </div>
+
+                    <div class="ed-hero-highlights" aria-label="Keunggulan Utama">
+                        <span class="ed-hero-chip">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i> Kurikulum Terpadu
+                        </span>
+                        <span class="ed-hero-chip">
+                            <i class="fas fa-mosque" aria-hidden="true"></i> Berakhlakul Karimah
+                        </span>
+                        <span class="ed-hero-chip">
+                            <i class="fas fa-award" aria-hidden="true"></i> Pendidik Tersertifikasi
+                        </span>
+                    </div>
                 </div>
-                <!-- Kolom Gambar -->
-                <div class="col-lg-6 text-center text-lg-end">
-                    <div class="hero-img-box mt-4 mt-lg-0 pb-5 pb-lg-0">
-                        <img src="{{ $settings['home_image'] }}" alt="Hero Image" class="img-fluid rounded-4 shadow-sm" style="max-height: 500px; object-fit: contain;">
+
+                <!-- Right Cell: Visual Media & Quick Action Overlay -->
+                <div class="ed-bento-hero-media">
+                    <img src="{{ $settings['home_image'] }}" alt="Siswa dan lingkungan belajar {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}">
+                    <div class="ed-bento-media-overlay">
+                        <div>
+                            <strong>{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}</strong>
+                            <span>Lingkungan Belajar Kondusif &amp; Islami</span>
+                        </div>
+                        @if(!empty($settings['video_youtube1']))
+                            <a href="{{ $settings['video_youtube1'] }}" class="ed-nav-btn-dark popup-video" aria-label="Tonton video profil sekolah">
+                                <span>Video</span>
+                                <span class="ed-arrow-circle" aria-hidden="true"><i class="fas fa-play"></i></span>
+                            </a>
+                        @else
+                            <a href="{{ route('about-us') }}" class="ed-nav-btn-dark">
+                                <span>Tentang</span>
+                                <span class="ed-arrow-circle" aria-hidden="true"><i class="far fa-arrow-right"></i></span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="space" id="about-sec">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-xl-5 mb-30 mb-xl-0">
-                    <div class="img-box11">
-                        <div class="img1">
-                            <img src="{{ $settings['school_image'] }}" alt="about" height="601px">
-                        </div>
+            <!-- Bottom Bento 4-Column Metrics Strip -->
+            <div class="ed-bento-metrics" role="region" aria-label="Statistik Utama Sekolah">
+                <div class="ed-metric-card">
+                    <div class="ed-metric-icon" aria-hidden="true">
+                        <i class="fal fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <div class="ed-metric-number"><span class="counter-number">{{ $totalStudents }}</span>+</div>
+                        <p class="ed-metric-label">Siswa Aktif</p>
                     </div>
                 </div>
-                <div class="col-xl-7">
-                    <div class="ps-xxl-5 ms-xl-2">
-                        <div class="title-area mb-35">
-                            <span class="sub-title">Tentang Kami</span>
-                            <h2 class="sec-title fw-semibold">{{ strip_tags($settings['vision']) }}</h2>
-                        </div>
-                        <p class="mt-n2 mb-35">{{ strip_tags($settings['description_sort']) }}</p>
-                        <a href="{{ route('profileSchool') }}" class="th-btn">Lihat Selengkapnya<i class="fas fa-long-arrow-right ms-2"></i></a>
 
+                <div class="ed-metric-card">
+                    <div class="ed-metric-icon" aria-hidden="true">
+                        <i class="fal fa-chalkboard-teacher"></i>
+                    </div>
+                    <div>
+                        <div class="ed-metric-number"><span class="counter-number">{{ $totalTeachers }}</span>+</div>
+                        <p class="ed-metric-label">Guru &amp; Staf</p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    <!--==============================
-                                                                                                                                                                                                                                                                                                            Course Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
-    <!--==============================
-                                                                                                                            Feature Area
-                                                                                                                            ==============================-->
-    <section class="space-top feature-sec">
-        <div class="container">
-            <div class="row gy-4 justify-content-center">
-                <div class="col-xl-3 col-md-6">
-                    <div class="feature-list">
-                        <div class="feature-list_icon">
-                            <i class="fal fa-landmark"></i>
-                        </div>
-                        <h3 class="feature-list_title"><a href="{{ route('profileSchool') }}">Pendidikan Berkualitas</a></h3>
-                        <p class="feature-list_text">Kurikulum yang inovatif dan tenaga
-                            pendidik profesional untuk mendukung perkembangan akademik dan karakter siswa.</p>
-                        <a href="{{ route('profileSchool') }}" class="icon-btn"><i class="fas fa-arrow-right"></i></a>
+
+                <div class="ed-metric-card">
+                    <div class="ed-metric-icon" aria-hidden="true">
+                        <i class="fal fa-school"></i>
+                    </div>
+                    <div>
+                        <div class="ed-metric-number"><span class="counter-number">{{ $totalClasses }}</span>+</div>
+                        <p class="ed-metric-label">Ruang Kelas</p>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="feature-list">
-                        <div class="feature-list_icon">
-                            <i class="fal fa-user-graduate"></i>
-                        </div>
-                        <h3 class="feature-list_title"><a href="{{ route('profileSchool') }}">Berdampak</a></h3>
-                        <p class="feature-list_text">Program dan kegiatan yang melibatkan
-                            komunitas untuk menciptakan lingkungan yang lebih baik dan berdaya.</p>
-                        <a href="{{ route('profileSchool') }}" class="icon-btn"><i class="fas fa-arrow-right"></i></a>
+
+                <div class="ed-metric-card">
+                    <div class="ed-metric-icon" aria-hidden="true">
+                        <i class="fal fa-trophy-alt"></i>
                     </div>
-                </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="feature-list">
-                        <div class="feature-list_icon">
-                            <i class="fal fa-graduation-cap"></i>
-                        </div>
-                        <h3 class="feature-list_title"><a href="{{ route('profileSchool') }}">Fasilitas Nyaman</a></h3>
-                        <p class="feature-list_text">Sarana dan prasarana yang mendukung
-                            proses belajar
-                            mengajar serta pengembangan keterampilan siswa.</p>
-                        <a href="{{ route('profileSchool') }}" class="icon-btn"><i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="feature-list">
-                        <div class="feature-list_icon">
-                            <i class="fal fa-book-open-cover"></i>
-                        </div>
-                        <h3 class="feature-list_title"><a href="{{ route('profileSchool') }}">Pendekatan Inklusif</a></h3>
-                        <p class="feature-list_text">Memberikan perhatian khusus pada setiap
-                            siswa untuk
-                            memastikan mereka berkembang sesuai dengan potensi terbaiknya.</p>
-                        <a href="{{ route('profileSchool') }}" class="icon-btn"><i class="fas fa-arrow-right"></i></a>
+                    <div>
+                        <div class="ed-metric-number"><span class="counter-number">{{ $totalExtra }}</span>+</div>
+                        <p class="ed-metric-label">Ekstrakurikuler</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <div class="space">
+    <!--==============================
+        2. Core Educational Pillars (Numbered Architectural Cards)
+    ==============================-->
+    <section class="ed-solutions-sec" aria-labelledby="pillars-heading">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-xl-6 mb-45 mb-xl-0">
-                    <div class="title-area text-center text-xl-start mb-35">
-                        <span class="sub-title">Keunggulan Sekolah Kami</span>
-                        <h2 class="sec-title fw-semibold">{{ strip_tags($settings['site_tagline']) }}</h2>
-                    </div>
-                    <p class="mt-n2 mb-35 text-center text-xl-start">Kami berkomitmen untuk memberikan yang terbaik bagi
-                        siswa dan masyarakat sekitar dengan menyediakan pendidikan berkualitas, lingkungan yang mendukung,
-                        serta program inovatif yang membangun karakter dan keterampilan. Melalui kolaborasi dan dedikasi,
-                        kami berusaha menciptakan dampak positif yang berkelanjutan bagi generasi mendatang.</p>
-                    <div class="row gy-30">
-                        <div class="list-column2 mb-45">
-                            <div class="checklist style4">
-                                <ul>
-                                    <li>Inovatif.</li>
-                                    <li>Kolaboratif</li>
-                                </ul>
+            <div class="row align-items-end justify-content-between mb-5 gy-3">
+                <div class="col-lg-7">
+                    <span class="ed-section-pill">Pilar Pendidikan</span>
+                    <h2 id="pillars-heading" class="sec-title mb-0">Fondasi Akademik &amp; Karakter Unggul</h2>
+                </div>
+                <div class="col-lg-5">
+                    <p class="mb-0 text-sm">
+                        Empat pilar utama yang dirancang untuk memastikan setiap siswa berkembang secara intelektual, spiritual, dan sosial.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="ed-solution-item">
+                        <div class="ed-solution-top">
+                            <div class="ed-solution-icon" aria-hidden="true">
+                                <i class="fal fa-book-open"></i>
                             </div>
-                            <div class="checklist style4">
-                                <ul>
-                                    <li>Berdampak ke Masyarakat</li>
-                                    <li>Berkelanjutan</li>
-                                </ul>
-                            </div>
+                            <span class="ed-solution-num">01</span>
                         </div>
+                        <h3 class="ed-solution-title">
+                            <a href="{{ route('profileSchool') }}">Pendidikan Berkualitas</a>
+                        </h3>
+                        <p class="ed-solution-desc">
+                            Kurikulum inovatif dan tenaga pendidik profesional untuk mendukung prestasi akademik dan karakter siswa.
+                        </p>
                     </div>
                 </div>
-                <div class="col-xl-6">
-                    <div class="ps-xxl-5 ms-xl-2">
-                        <div class="video-box2">
-                            <img src="{{ $settings['school_image2'] }}" alt="video">
-                            <a href="{{ $settings['video_youtube1'] }}" class="play-btn popup-video"><i
-                                    class="fas fa-play"></i></a>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="ed-solution-item">
+                        <div class="ed-solution-top">
+                            <div class="ed-solution-icon accent" aria-hidden="true">
+                                <i class="fal fa-user-graduate"></i>
+                            </div>
+                            <span class="ed-solution-num">02</span>
                         </div>
+                        <h3 class="ed-solution-title">
+                            <a href="{{ route('profileSchool') }}">Berdampak Positif</a>
+                        </h3>
+                        <p class="ed-solution-desc">
+                            Program pembinaan karakter dan kegiatan komunitas yang membentuk generasi berdaya guna.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="ed-solution-item">
+                        <div class="ed-solution-top">
+                            <div class="ed-solution-icon" aria-hidden="true">
+                                <i class="fal fa-school"></i>
+                            </div>
+                            <span class="ed-solution-num">03</span>
+                        </div>
+                        <h3 class="ed-solution-title">
+                            <a href="{{ route('profileSchool') }}">Fasilitas Nyaman</a>
+                        </h3>
+                        <p class="ed-solution-desc">
+                            Sarana dan prasarana belajar yang representatif untuk menunjang eksplorasi minat dan bakat.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="ed-solution-item">
+                        <div class="ed-solution-top">
+                            <div class="ed-solution-icon accent" aria-hidden="true">
+                                <i class="fal fa-users-class"></i>
+                            </div>
+                            <span class="ed-solution-num">04</span>
+                        </div>
+                        <h3 class="ed-solution-title">
+                            <a href="{{ route('profileSchool') }}">Pendekatan Inklusif</a>
+                        </h3>
+                        <p class="ed-solution-desc">
+                            Pendampingan personal bagi setiap siswa agar tumbuh optimal sesuai potensi terbaiknya.
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <!--==============================
-                                                                                                                                                                                                                                                                                                            Counter Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
-    <div class="counter-area-2 " style="background: #036c37">
-        <div class="container">
-            <div class="row justify-content-between">
-                <div class="col-sm-6 col-xl-3 counter-card-wrap">
-                    <div class="counter-card">
-                        <h2 class="counter-card_number"><span class="counter-number">{{ $totalStudents }}</span><span
-                                class="fw-normal">+</span></h2>
-                        <p class="counter-card_text">Total<strong> Siswa</strong></p>
-                    </div>
-                </div>
-                <div class="col-sm-6 col-xl-3 counter-card-wrap">
-                    <div class="counter-card">
-                        <h2 class="counter-card_number"><span class="counter-number">{{ $totalTeachers }}</span><span
-                                class="fw-normal">+</span></h2>
-                        <p class="counter-card_text">Total<strong> Guru</strong></p>
-                    </div>
-                </div>
-                <div class="col-sm-6 col-xl-3 counter-card-wrap">
-                    <div class="counter-card">
-                        <h2 class="counter-card_number"><span class="counter-number">{{ $totalClasses }}</span><span
-                                class="fw-normal">+</span></h2>
-                        <p class="counter-card_text">Total <strong>Kelas</strong></p>
-                    </div>
-                </div>
-                <div class="col-sm-6 col-xl-3 counter-card-wrap">
-                    <div class="counter-card">
-                        <h2 class="counter-card_number"><span class="counter-number">{{ $totalExtra }}</span><span
-                                class="fw-normal">+</span></h2>
-                        <p class="counter-card_text">Total<strong></strong> Ekstrakurikuler</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--==============================
-                                                                                                                                                                                                                                                                                                            Product Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
+    </section>
 
     <!--==============================
-                                                                                                                                                                                                                                                                                                            Testimonial Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
-    <section class="space-bottom bg-auto mt-5" data-bg-src="{{ asset('frontend') }}/img/update1/bg/testi_bg_4.png">
+        3. About & Video Showcase
+    ==============================-->
+    <section class="ed-section" id="about-sec" aria-labelledby="about-heading">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-xl-6 mb-5 mb-xl-0">
-                    <div class="testi-block-wrap">
-                        <div class="title-area mb-30">
-                            <span class="sub-title">Apa Kata Siswa</span>
-                            <h2 class="sec-title fw-semibold">Testimoni Siswa</h2>
-                            <p class="sec-text">Pendidikan Berkualitas, Lingkungan Positif, Semua Ada di SMP Nurul Islam!
-                            </p>
+            <div class="row align-items-center gy-5">
+                <div class="col-lg-6">
+                    <span class="ed-section-pill">Tentang Sekolah</span>
+                    <h2 id="about-heading" class="sec-title">{{ strip_tags($settings['vision']) ?: $settings['site_name'] }}</h2>
+                    <p class="mb-4">
+                        {{ strip_tags($settings['description_sort']) }}
+                    </p>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="ed-info-tile d-flex align-items-center gap-3">
+                                <i class="fas fa-check-circle text-success" aria-hidden="true"></i>
+                                <span class="ed-info-value">Pembelajaran Inovatif</span>
+                            </div>
                         </div>
+                        <div class="col-6">
+                            <div class="ed-info-tile d-flex align-items-center gap-3">
+                                <i class="fas fa-check-circle text-warning" aria-hidden="true"></i>
+                                <span class="ed-info-value">Budaya Kolaboratif</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="ed-info-tile d-flex align-items-center gap-3">
+                                <i class="fas fa-check-circle text-success" aria-hidden="true"></i>
+                                <span class="ed-info-value">Berdampak ke Masyarakat</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="ed-info-tile d-flex align-items-center gap-3">
+                                <i class="fas fa-check-circle text-warning" aria-hidden="true"></i>
+                                <span class="ed-info-value">Pengembangan Berkelanjutan</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ route('profileSchool') }}" class="th-btn">
+                            Profil Lengkap <i class="far fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ route('visionMission') }}" class="ed-nav-btn-outline">
+                            Visi &amp; Misi
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="ed-video-card">
+                        <img src="{{ $settings['school_image2'] ?: $settings['school_image'] }}" alt="Gedung dan aktivitas {{ $settings['site_name'] }}">
+                        @if(!empty($settings['video_youtube1']))
+                            <a href="{{ $settings['video_youtube1'] }}" class="ed-video-play-btn popup-video" aria-label="Putar video profil sekolah">
+                                <i class="fas fa-play" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                        <div class="ed-video-caption">
+                            <i class="far fa-building me-1" aria-hidden="true"></i> Kampus {{ $settings['site_name'] }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--==============================
+        4. Meet Our Educators
+    ==============================-->
+    @if(isset($teachers) && $teachers->count() > 0)
+        <section class="ed-section-surface" aria-labelledby="educators-heading">
+            <div class="container">
+                <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between mb-5 gap-3">
+                    <div>
+                        <span class="ed-section-pill">Dewan Guru</span>
+                        <h2 id="educators-heading" class="sec-title mb-0">Kenali Tenaga Pendidik Kami</h2>
+                    </div>
+                    <a href="{{ route('teacherandstaff') }}" class="ed-nav-btn-outline">
+                        Lihat Semua Guru &amp; Staf <i class="far fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="row g-4">
+                    @foreach($teachers->take(4) as $t)
+                        <div class="col-sm-6 col-lg-3">
+                            <article class="ed-educator-card">
+                                <div class="ed-educator-thumb">
+                                    <img src="{{ asset('storage/' . $t->image) }}" alt="{{ trim($t->first_name . ' ' . $t->last_name) }}">
+                                </div>
+                                <div class="ed-educator-body">
+                                    <h3 class="ed-educator-name">
+                                        {{ trim($t->first_name . ' ' . $t->last_name) }}{{ !empty($t->title) ? ', ' . $t->title : '' }}
+                                    </h3>
+                                    <p class="ed-educator-role">
+                                        {{ $t->specialization ?: 'Tenaga Pendidik' }}
+                                    </p>
+                                    <span class="ed-educator-pill">
+                                        NIP: {{ $t->nip ?: '-' }}
+                                    </span>
+                                </div>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <!--==============================
+        5. Architectural Call to Action Banner
+    ==============================-->
+    <section class="ed-cta-banner" aria-labelledby="cta-heading">
+        <div class="container">
+            <h2 id="cta-heading" class="ed-cta-title">
+                {{ strip_tags($settings['site_tagline']) ?: 'Siap Bergabung Bersama Keluarga Besar SMP Islam Nurul Ulum?' }}
+            </h2>
+            <p class="ed-cta-subtitle">
+                Pendaftaran Peserta Didik Baru (PPDB) {{ date('Y') }} dibuka secara daring. Daftarkan putra-putri Anda dan pantau status seleksi dengan mudah.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3 position-relative z-2">
+                <a href="{{ route('ppdb') }}" class="th-btn style3">
+                    Daftar PPDB Sekarang <i class="far fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('contact-us') }}" class="ed-btn-glass">
+                    Hubungi Panitia
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!--==============================
+        6. Student Testimonials
+    ==============================-->
+    @if($testimonials->count() > 0)
+        <section class="ed-section" aria-labelledby="testi-heading">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="ed-section-pill">Suara Siswa &amp; Alumni</span>
+                    <h2 id="testi-heading" class="sec-title">Pengalaman Belajar di Sekolah Kami</h2>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-lg-9">
                         <div class="testi-block-slide th-carousel" data-slide-show="1" data-fade="true">
                             @foreach ($testimonials as $item)
-                                <div class="">
-                                    <div class="testi-block">
-                                        <p class="testi-block_text"><i
-                                                class="fa-solid fa-quote-left"></i>{{ strip_tags($item->content) }}<i
-                                                class="fa-solid fa-quote-right"></i></p>
-                                        <div class="testi-block_profile">
-                                            <div class="testi-block_avater">
-                                                <img src="{{ asset('storage') . '/' . $item->image }}" alt="Avater"
-                                                    width="100px">
-                                            </div>
-                                            <div class="media-body">
-                                                <h3 class="testi-block_name box-title">{{ $item->name }}</h3>
-                                                <span class="testi-block_desig">{{ $item->status_position }}</span>
-                                                <div class="testi-block_review">
-                                                    <i class="fa-solid fa-star-sharp"></i><i
-                                                        class="fa-solid fa-star-sharp"></i><i
-                                                        class="fa-solid fa-star-sharp"></i><i
-                                                        class="fa-solid fa-star-sharp"></i><i
-                                                        class="fa-solid fa-star-sharp"></i>
-                                                </div>
-                                            </div>
+                                <div>
+                                    <blockquote class="ed-testimonial-box mb-0">
+                                        <div class="ed-testimonial-avatar">
+                                            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
                                         </div>
-                                    </div>
+                                        <p class="ed-testimonial-quote">
+                                            "{{ strip_tags($item->content) }}"
+                                        </p>
+                                        <footer>
+                                            <div class="ed-testimonial-author">{{ $item->name }}</div>
+                                            <div class="ed-testimonial-desig">{{ $item->status_position }}</div>
+                                        </footer>
+                                    </blockquote>
                                 </div>
                             @endforeach
-
-                        </div>
-                        <div class="icon-box">
-                            <button data-slick-prev=".testi-block-slide" class="slick-arrow default"><i
-                                    class="far fa-arrow-left"></i></button>
-                            <button data-slick-next=".testi-block-slide" class="slick-arrow default"><i
-                                    class="far fa-arrow-right"></i></button>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-6">
-                    <form action="{{ route('contact-us.sendMessage') }}" method="POST" class="consult-form">
-                        @csrf
-                        <div class="row gx-24">
-                            <div class="col-md-6">
-                                <div class="form-group ">
-                                    <input type="text" class="form-control" name="name" id="name"
-                                        placeholder="Enter Your Name" value="{{ old('name') }}"
-                                        @error('name') is-invalid @enderror required>
-                                    <i class="fal fa-user"></i>
-                                    @error('name')
-                                        <div class="alert text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <input type="email" class="form-control" name="email" id="email"
-                                        placeholder="Email Address" @error('email') is-invalid @enderror
-                                        value="{{ old('email') }}" required>
-                                    <i class="fal fa-envelope"></i>
-                                    @error('email')
-                                        <div class="alert text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <input type="tel" class="form-control" name="no_telp" id="no_telp"
-                                        placeholder="Phone Number" @error('no_telp') is-invalid @enderror
-                                        value="{{ old('no_telp') }}" required>
-                                    <i class="fal fa-phone"></i>
-                                    @error('no_telp')
-                                        <div class="alert text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="form-group col-12">
-                                <textarea name="message" id="message" cols="30" rows="3" class="form-control" placeholder="Message"
-                                    @error('message') is-invalid @enderror required> {{ old('message') }}</textarea>
-                                <i class="fal fa-comment"></i>
-                                @error('message')
-                                    <div class="alert text-danger">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="form-btn col-12">
-                                <button type="submit" class="th-btn">Send Message<i
-                                        class="far fa-arrow-right ms-2"></i></button>
-                            </div>
-                        </div>
-                        <p class="form-messages mb-0 mt-3"></p>
-                    </form>
-                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
+
     <!--==============================
-                                                                                                                                                                                                                                                                                                            Blog Area
-                                                                                                                                                                                                                                                                                                            ==============================-->
-    <section class="overflow-hidden space gr-bg2" id="blog-sec">
+        7. Latest News & Articles
+    ==============================-->
+    <section class="ed-section-surface" id="blog-sec" aria-labelledby="news-heading">
         <div class="container">
-            <div class="mb-35 text-center text-md-start">
-                <div class="row align-items-center justify-content-between">
-                    <div class="col-md-8">
-                        <div class="title-area mb-md-0">
-                            <span class="sub-title"><i class="fal fa-book me-2"></i> Berita & Blog Kami</span>
-                            <h2 class="sec-title">Berita & Blog Terbaru</h2>
-                        </div>
-                    </div>
-                    <div class="col-md-auto">
-                        <a href="{{ route('blogs') }}" class="th-btn">Lihat Semua Berita<i
-                                class="fa-solid fa-arrow-right ms-2"></i></a>
-                    </div>
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between mb-5 gap-3">
+                <div>
+                    <span class="ed-section-pill">Kabar Sekolah</span>
+                    <h2 id="news-heading" class="sec-title mb-0">Berita &amp; Artikel Terbaru</h2>
                 </div>
+                <a href="{{ route('blogs') }}" class="ed-nav-btn-outline">
+                    Lihat Semua Berita <i class="far fa-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
-            <div class="row slider-shadow th-carousel blog-slider-1" data-slide-show="3" data-lg-slide-show="2"
-                data-md-slide-show="2" data-sm-slide-show="1" data-arrows="true">
-                @foreach ($blogs as $blog)
-                    <div class="col-md-6 col-xl-4">
-                        <div class="th-blog blog-single style2">
-                            <div class="blog-img">
-                                <a href="{{ url('blogs', $blog->slug) }}"><img src="{{ asset('storage' . '/' . $blog->image) }}"
-                                        alt="Blog Image"></a>
-                            </div>
-                            <div class="blog-content">
-                                <div class="blog-meta">
-                                    <a class="author" href="{{ route('blogs') }}"><i class="fa-light fa-user"></i>by
-                                        {{ $blog->author->name }}</a>
-                                    <a href="{{ route('blogs') }}"><i
-                                            class="fa-light fa-clock"></i>{{ \Carbon\Carbon::parse($blog->created_at)->format('d M Y') }}</a>
+
+            <div class="row g-4">
+                @forelse ($blogs->take(3) as $blog)
+                    <div class="col-md-6 col-lg-4">
+                        <article class="nu-post-card">
+                            <div class="nu-post-thumb">
+                                <a href="{{ route('blogs-detail', $blog->slug) }}" tabindex="-1" aria-hidden="true">
+                                    <img src="{{ asset('storage/' . $blog->image) }}" alt="">
+                                </a>
+                                <div class="nu-post-date-badge" aria-hidden="true">
+                                    <span class="day">{{ \Carbon\Carbon::parse($blog->created_at)->format('d') }}</span>
+                                    <span class="month">{{ \Carbon\Carbon::parse($blog->created_at)->format('M') }}</span>
                                 </div>
-                                <h4 class="box-title text-title-blogs"><a
-                                        href="{{ url('blogs', $blog->slug) }}">{{ $blog->title }}</a>
-                                </h4>
-                                <a href="{{ route('blogs-detail', $blog->slug) }}" class="link-btn">Baca Selengkapnya<i
-                                        class="fas fa-arrow-right ms-2"></i></a>
                             </div>
+                            <div class="nu-post-body">
+                                <div class="nu-post-meta">
+                                    <span><i class="far fa-user" aria-hidden="true"></i> {{ optional($blog->author)->name ?? 'Admin' }}</span>
+                                    <span><i class="far fa-calendar" aria-hidden="true"></i> {{ \Carbon\Carbon::parse($blog->created_at)->format('d M Y') }}</span>
+                                </div>
+                                <h3 class="nu-post-title">
+                                    <a href="{{ route('blogs-detail', $blog->slug) }}">{{ $blog->title }}</a>
+                                </h3>
+                                <p class="nu-post-excerpt">
+                                    {{ Str::limit(strip_tags($blog->description), 115) }}
+                                </p>
+                                <div class="nu-post-footer">
+                                    <a href="{{ route('blogs-detail', $blog->slug) }}" class="nu-link-btn">
+                                        Baca Selengkapnya <i class="far fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="ed-empty-state" role="status">
+                            <h3 class="h5">Belum Ada Berita</h3>
+                            <p class="text-sm mb-0">Artikel terbaru akan segera ditampilkan di sini.</p>
                         </div>
                     </div>
-                @endforeach
-
-
+                @endforelse
             </div>
         </div>
     </section>

@@ -17,7 +17,7 @@ class ContactController extends Controller
     {
         //
 
-        $title = 'Kontak Kami | SMPN 2 Purwosari';
+        $title = 'Kontak Kami | SMP Islam Nurul Ulum';
         return view('frontend.contact.contact-view', compact([
             'title',
         ]));

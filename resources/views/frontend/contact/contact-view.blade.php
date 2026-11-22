@@ -1,130 +1,167 @@
-  @extends('frontend._partials.main')
+@extends('frontend._partials.main')
 
+@section('main-content')
+    <!--==============================
+        Editorial Page Hero Card
+    ============================== -->
+    <div class="breadcumb-wrapper">
+        <div class="container">
+            <div class="breadcumb-content text-center">
+                <div class="ed-compound-badge mb-3">
+                    <span class="ed-badge-tag">Kontak</span>
+                    <span class="ed-badge-text">Layanan Informasi &amp; Bantuan</span>
+                </div>
+                <h1 class="breadcumb-title">Hubungi Tim Kami</h1>
+                <p class="ed-page-hero-sub">
+                    Punya pertanyaan seputar pendaftaran siswa baru (PPDB), kurikulum, atau informasi sekolah? Kami siap membantu Anda.
+                </p>
+                <ul class="breadcumb-menu">
+                    <li><a href="{{ route('home-dashboard') }}">Beranda</a></li>
+                    <li>Kontak Kami</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-  @section('main-content')
-      <div class="breadcumb-wrapper ">
-          <div class="breadcumb-shape">
-          </div>
+    <!--==============================
+        Split Contact Hub + Maps
+    ============================== -->
+    <section class="ed-section pt-3 ed-reveal" id="contact-sec">
+        <div class="container">
+            <div class="row g-4 align-items-stretch mb-4">
+                <!-- Left Column: Direct Contact Channels -->
+                <div class="col-lg-5">
+                    <div class="nu-card p-4 p-md-5 h-100 justify-content-between">
+                        <div>
+                            <span class="ed-section-pill"><i class="fas fa-headset text-success"></i> Saluran Resmi</span>
+                            <h2 class="h4 fw-bold mb-2">Informasi Kontak Sekolah</h2>
+                            <p class="text-muted small mb-4">
+                                Silakan hubungi kami melalui telepon, WhatsApp, email, atau kunjungi langsung kampus {{ $settings['site_name'] }}.
+                            </p>
 
-          <div class="container">
-              <div class="breadcumb-content text-center">
-                  <h1 class="breadcumb-title">Kontak Kami</h1>
-                  <ul class="breadcumb-menu">
-                      <li><a href="{{ route('home-dashboard') }}">Home</a></li>
-                      <li>Kontak Kami</li>
-                  </ul>
-              </div>
-          </div>
-      </div>
-      <div class="space" id="contact-sec">
-          <div class="container">
-              <div class="map-sec">
-                  <div class="map">
-                      <iframe src="{{ $settings['google_maps'] }}" allowfullscreen="" loading="lazy"></iframe>
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="col-xl-5 mb-30 mb-xl-0">
-                      <div class="me-xxl-5 mt-60">
-                          <div class="title-area mb-25">
-                              <h2 class="border-title h3">Ada Pertanyaan?</h2>
-                          </div>
-                          <p class="mt-n2 mb-25">Punya pertanyaan atau masukan untuk kami? Isi formulir <br> di bawah ini
-                              untuk menghubungi tim kami.</p>
-                          <div class="contact-feature">
-                              <div class="contact-feature-icon">
-                                  <i class="fal fa-location-dot"></i>
-                              </div>
-                              <div class="media-body">
-                                  <p class="contact-feature_label">Alamat:</p>
-                                  <a href="https://www.google.com/maps"
-                                      class="contact-feature_link">{{ strip_tags($settings['address']) }}</a>
-                              </div>
-                          </div>
-                          <div class="contact-feature">
-                              <div class="contact-feature-icon">
-                                  <i class="fal fa-phone"></i>
-                              </div>
-                              <div class="media-body">
-                                  <p class="contact-feature_label">Nomor Handphone/WA:</p>
-                                  <a href="tel:{{ $settings['phone'] }}"
-                                      class="contact-feature_link">{{ $settings['phone'] }}</a>
+                            <div class="d-flex flex-column gap-3">
+                                <div class="ed-info-tile d-flex align-items-start gap-3">
+                                    <div class="ed-solution-icon mb-0 flex-shrink-0" style="width: 44px; height: 44px; font-size: 1rem;">
+                                        <i class="fal fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <span class="ed-info-label">Alamat Kampus</span>
+                                        <span class="ed-info-value">{{ strip_tags($settings['address']) ?: 'Kemiri, Kec. Malo, Kab. Bojonegoro' }}</span>
+                                    </div>
+                                </div>
 
-                              </div>
-                          </div>
-                          <div class="contact-feature">
-                              <div class="contact-feature-icon">
-                                  <i class="fal fa-clock"></i>
-                              </div>
-                              <div class="media-body">
-                                  <p class="contact-feature_label">Jam Operasional:</p>
-                                  <span class="contact-feature_link">Senin - Sabtu: 07:00 - 17:00</span>
-                                  {{-- <span class="contact-feature_link">Sunday & Saturday: 10:30 - 22:00</span> --}}
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="col-xl-7">
-                      <div class="contact-form-wrap" data-bg-src="assets/img/bg/contact_bg_1.png">
-                          {{-- <span class="sub-title">Hubungi Kami!</span> --}}
-                          <h2 class="border-title">Hubungi Kami</h2>
-                          <p class="mt-n1 mb-30 sec-text">Ada pertanyaan atau butuh bantuan? Jangan ragu untuk menghubungi
-                              kami kapan saja! Tim kami selalu siap memberikan informasi, solusi, dan bantuan terbaik untuk
-                              memenuhi kebutuhan Anda. Kami dengan senang hati akan membantu Anda secepat mungkin</p>
-                          <form action="{{ route('contact-us.sendMessage') }}" method="POST" class="consult-form">
-                              @csrf
-                              <div class="row gx-24">
-                                  <div class="col-md-6">
-                                      <div class="form-group ">
-                                          <input type="text" class="form-control" name="name" id="name"
-                                              placeholder="Enter Your Name" value="{{ old('name') }}"
-                                              @error('name') is-invalid @enderror required>
-                                          <i class="fal fa-user"></i>
-                                          @error('name')
-                                              <div class="alert text-danger">{{ $message }}</div>
-                                          @enderror
-                                      </div>
-                                  </div>
-                                  <div class="col-md-6">
-                                      <div class="form-group">
-                                          <input type="email" class="form-control" name="email" id="email"
-                                              placeholder="Email Address" @error('email') is-invalid @enderror
-                                              value="{{ old('email') }}" required>
-                                          <i class="fal fa-envelope"></i>
-                                          @error('email')
-                                              <div class="alert text-danger">{{ $message }}</div>
-                                          @enderror
-                                      </div>
-                                  </div>
-                                  <div class="col-12">
-                                      <div class="form-group">
-                                          <input type="tel" class="form-control" name="no_telp" id="no_telp"
-                                              placeholder="Phone Number" @error('no_telp') is-invalid @enderror
-                                              value="{{ old('no_telp') }}" required>
-                                          <i class="fal fa-phone"></i>
-                                          @error('no_telp')
-                                              <div class="alert text-danger">{{ $message }}</div>
-                                          @enderror
-                                      </div>
-                                  </div>
-                                  <div class="form-group col-12">
-                                      <textarea name="message" id="message" cols="30" rows="3" class="form-control" placeholder="Message"
-                                          @error('message') is-invalid @enderror required> {{ old('message') }}</textarea>
-                                      <i class="fal fa-comment"></i>
-                                      @error('message')
-                                          <div class="alert text-danger">{{ $message }}</div>
-                                      @enderror
-                                  </div>
-                                  <div class="form-btn col-12">
-                                      <button type="submit" class="th-btn">Send Message<i
-                                              class="far fa-arrow-right ms-2"></i></button>
-                                  </div>
-                              </div>
-                              <p class="form-messages mb-0 mt-3"></p>
-                          </form>
-                      </div>
-                  </div>
-              </div>
-          </div>
-      </div>
-  @endsection
+                                <div class="ed-info-tile d-flex align-items-start gap-3">
+                                    <div class="ed-solution-icon mb-0 flex-shrink-0" style="width: 44px; height: 44px; font-size: 1rem; background: var(--ed-orange-soft); color: var(--ed-orange-dark);">
+                                        <i class="fal fa-phone-alt"></i>
+                                    </div>
+                                    <div>
+                                        <span class="ed-info-label">Telepon / WhatsApp</span>
+                                        <a href="tel:{{ $settings['phone'] }}" class="ed-info-value text-success text-decoration-none">
+                                            {{ $settings['phone'] ?: '-' }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="ed-info-tile d-flex align-items-start gap-3">
+                                    <div class="ed-solution-icon mb-0 flex-shrink-0" style="width: 44px; height: 44px; font-size: 1rem;">
+                                        <i class="fal fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <span class="ed-info-label">Email Resmi</span>
+                                        <a href="mailto:{{ $settings['email'] }}" class="ed-info-value text-decoration-none small">
+                                            {{ $settings['email'] ?: '-' }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="ed-info-tile d-flex align-items-start gap-3">
+                                    <div class="ed-solution-icon mb-0 flex-shrink-0" style="width: 44px; height: 44px; font-size: 1rem; background: var(--ed-orange-soft); color: var(--ed-orange-dark);">
+                                        <i class="fal fa-clock"></i>
+                                    </div>
+                                    <div>
+                                        <span class="ed-info-label">Jam Operasional Pelayanan</span>
+                                        <span class="ed-info-value">Senin – Sabtu: 07.00 – 15.00 WIB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-top d-flex align-items-center justify-content-between">
+                            <span class="small fw-semibold text-muted">Media Sosial Resmi:</span>
+                            <div class="d-flex gap-2">
+                                @if(!empty($settings['facebook']))
+                                    <a href="{{ $settings['facebook'] }}" target="_blank" class="ed-share-pill"><i class="fab fa-facebook-f text-primary"></i></a>
+                                @endif
+                                @if(!empty($settings['instagram']))
+                                    <a href="{{ $settings['instagram'] }}" target="_blank" class="ed-share-pill"><i class="fab fa-instagram text-danger"></i></a>
+                                @endif
+                                @if(!empty($settings['youtube']))
+                                    <a href="{{ $settings['youtube'] }}" target="_blank" class="ed-share-pill"><i class="fab fa-youtube text-danger"></i></a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Message Form -->
+                <div class="col-lg-7">
+                    <div class="nu-form-card h-100 mb-0">
+                        <span class="ed-section-pill"><i class="far fa-paper-plane text-warning"></i> Kirim Pesan Langsung</span>
+                        <h2 class="h4 fw-bold mb-2">Formulir Pertanyaan &amp; Masukan</h2>
+                        <p class="text-muted small mb-4">
+                            Isi formulir di bawah ini dengan lengkap. Tim administrasi kami akan segera menghubungi Anda kembali.
+                        </p>
+
+                        <form action="{{ route('contact-us.sendMessage') }}" method="POST">
+                            @csrf
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="nu-form-label" for="name">Nama Lengkap <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="Masukkan nama lengkap" value="{{ old('name') }}" required>
+                                    @error('name')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="nu-form-label" for="email">Alamat Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="nama@email.com" value="{{ old('email') }}" required>
+                                    @error('email')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-12">
+                                    <label class="nu-form-label" for="no_telp">Nomor Telepon / WhatsApp <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control @error('no_telp') is-invalid @enderror" name="no_telp" id="no_telp" placeholder="Contoh: 081234567890" value="{{ old('no_telp') }}" required>
+                                    @error('no_telp')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-12">
+                                    <label class="nu-form-label" for="message">Isi Pesan / Pertanyaan <span class="text-danger">*</span></label>
+                                    <textarea name="message" id="message" rows="5" class="form-control @error('message') is-invalid @enderror" placeholder="Tuliskan pertanyaan atau pesan Anda secara detail..." required>{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <button type="submit" class="th-btn w-100 justify-content-center">
+                                        Kirim Pesan Sekarang <i class="far fa-arrow-right ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full-Width Framed Map Card -->
+            @if(!empty($settings['google_maps']))
+                <div class="nu-card p-3">
+                    <div class="rounded-4 overflow-hidden" style="height: 380px;">
+                        <iframe src="{{ $settings['google_maps'] }}" class="w-100 h-100 border-0" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            @endif
+        </div>
+    </section>
+@endsection

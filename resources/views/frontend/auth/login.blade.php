@@ -1,103 +1,138 @@
 <!DOCTYPE html>
-<!--
-Template Name: Midone - HTML Admin Dashboard Template
-Author: Left4code
-Website: http://www.left4code.com/
-Contact: muhammadrizki@left4code.com
-Purchase: https://themeforest.net/user/left4code/portfolio
-Renew Support: https://themeforest.net/user/left4code/portfolio
-License: You must have a valid license purchased only from themeforest(the above link) in order to legally use the theme for your project.
--->
-<html lang="en" class="light">
-<!-- BEGIN: Head -->
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
-    <link href="{{ asset('auth') }}/images/logo.svg" rel="shortcut icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description"
-        content="Midone admin is super flexible, powerful, clean & modern responsive tailwind admin template with unlimited possibilities.">
-    <meta name="keywords"
-        content="admin template, Midone Admin Template, dashboard template, flat admin template, responsive admin template, web app">
-    <meta name="author" content="LEFT4CODE">
-    <title>{{ $title }}</title>
-    <!-- BEGIN: CSS Assets-->
-    <link rel="stylesheet" href="{{ asset('auth') }}/css/app.css" />
-    <!-- END: CSS Assets-->
+    <title>{{ $title ?? 'Masuk Akun | SMP Islam Nurul Ulum Kemiri' }}</title>
+    <link rel="shortcut icon" href="{{ asset('frontend/img/logo_smp.png') }}" type="image/png">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap & FontAwesome -->
+    <link rel="stylesheet" href="{{ asset('frontend/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/fontawesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}?v={{ time() }}">
+
+    <style>
+        body.ed-auth-body {
+            min-height: 100vh;
+            background: #f5f7f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .ed-auth-card {
+            width: 100%;
+            max-width: 1020px;
+            background: #ffffff;
+            border-radius: 28px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 20px 40px rgba(17, 24, 39, 0.08);
+            overflow: hidden;
+        }
+        .ed-auth-left {
+            background: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.35) 0%, transparent 48%),
+                        linear-gradient(135deg, #03522a 0%, #046c38 58%, #058c48 100%);
+            color: #ffffff;
+            padding: 48px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .ed-auth-right {
+            padding: 48px 44px;
+        }
+        @media (max-width: 767.98px) {
+            .ed-auth-right {
+                padding: 32px 24px;
+            }
+        }
+    </style>
 </head>
-<!-- END: Head -->
-@include('sweetalert::alert')
 
-<body class="login">
-    <div class="container sm:px-10">
-        <div class="block xl:grid grid-cols-2 gap-4">
-            <!-- BEGIN: Login Info -->
-            <div class="hidden xl:flex flex-col min-h-screen">
-                <a href="" class="-intro-x flex items-center pt-5">
-                    <img alt="Midone - HTML Admin Template" width="300px" src="{{ $settings['second_logo'] }}">
+<body class="ed-auth-body">
+    @include('sweetalert::alert')
 
-                </a>
-                <div class="my-auto">
-                    <img alt="Midone - HTML Admin Template" class="-intro-x w-1/2 -mt-16"
-                        src="{{ asset('auth') }}/images/illustration.svg">
-                    <div class="-intro-x text-white font-medium text-4xl leading-tight mt-10">
-                        Hanya beberapa langkah
-                        <br>
-                        untuk masuk ke akun Anda.
-                    </div>
-                    <div class="-intro-x mt-5 text-lg text-white text-opacity-70 dark:text-slate-400">Kelola semua informasi
-                        sekolah Anda di satu tempat</div>
+    <div class="ed-auth-card">
+        <div class="row g-0">
+            <!-- Left Editorial Panel -->
+            <div class="col-lg-5 d-none d-lg-flex ed-auth-left">
+                <div>
+                    <a href="{{ route('home-dashboard') }}" class="d-inline-block">
+                        <img src="{{ $settings['second_logo'] }}" alt="{{ $settings['site_name'] }}" style="max-height: 50px; width: auto;">
+                    </a>
+                </div>
+
+                <div class="my-auto py-4">
+                    <span class="badge rounded-pill bg-white text-dark px-3 py-2 mb-3 fw-semibold">
+                        <i class="fas fa-graduation-cap text-success me-1"></i> Portal PPDB Online
+                    </span>
+                    <h1 class="h3 text-white fw-bold mb-3">
+                        Selamat Datang di {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}
+                    </h1>
+                    <p class="text-white-50 small mb-0">
+                        Masuk ke akun Anda untuk melanjutkan pendaftaran peserta didik baru, melengkapi berkas, dan memantau hasil verifikasi.
+                    </p>
+                </div>
+
+                <div class="small text-white-50">
+                    &copy; {{ date('Y') }} {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}
                 </div>
             </div>
-            <!-- END: Login Info -->
-            <!-- BEGIN: Login Form -->
-            <form class="h-screen xl:h-auto flex py-5 xl:py-0 my-10 xl:my-0" action="{{ route('loginPost') }}"
-                method="post">
-                @csrf
-                <div class="h-screen xl:h-auto flex py-5 xl:py-0 my-10 xl:my-0">
-                    <div
-                        class="my-auto mx-auto xl:ml-20 bg-white dark:bg-darkmode-600 xl:bg-transparent px-5 sm:px-8 py-8 xl:p-0 rounded-md shadow-md xl:shadow-none w-full sm:w-3/4 lg:w-2/4 xl:w-auto">
-                        <h2 class="intro-x font-bold text-2xl xl:text-3xl text-center xl:text-left">
-                            Masuk Akun
-                        </h2>
-                        <div class="intro-x mt-2 text-slate-400 xl:hidden text-center">Hanya beberapa langkah untuk masuk ke
-                            akun
-                            Anda. Kelola semua informasi sekolah Anda di satu tempat</div>
-                        <div class="intro-x mt-8">
 
-                            <input type="text" name="email"
-                                class="intro-x login__input form-control py-3 px-4 block mt-4" placeholder="Email"
-                                value="{{ old('email') }}" @error('email') is-invalid @enderror>
-                            @error('email')
-                                <div class="text-danger mt-1">{{ $message }}</div>
-                            @enderror
-                            <input type="password" name="password"
-                                class="intro-x login__input form-control py-3 px-4 block mt-4" placeholder="Password">
-                            @error('password')
-                                <div class="text-danger mt-1">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="intro-x mt-5 xl:mt-8 text-center xl:text-left">
-                            <button type="submit"
-                                class="btn btn-primary py-3 px-4 w-full xl:w-32 xl:mr-3 align-top">Masuk
-                                Akun</button>
-                        </div>
-                        <div class="intro-x mt-10 xl:mt-24 text-slate-600 dark:text-slate-500 text-center xl:text-left">
-                            Belum mempunyai akun? <a class="text-primary dark:text-slate-200"
-                                href="{{ route('register') }}">Buat akun</a>
-                        </div>
-                    </div>
+            <!-- Right Form Panel -->
+            <div class="col-lg-7 ed-auth-right d-flex flex-column justify-content-center">
+                <div class="mb-4 d-flex align-items-center justify-content-between">
+                    <a href="{{ route('home-dashboard') }}" class="nu-link-btn small">
+                        <i class="far fa-arrow-left"></i> Kembali ke Beranda
+                    </a>
+                    <a href="{{ route('home-dashboard') }}" class="d-lg-none">
+                        <img src="{{ $settings['first_logo'] }}" alt="Logo" style="max-height: 36px;">
+                    </a>
                 </div>
-            </form>
-            <!-- END: Login Form -->
+
+                <div class="mb-4">
+                    <h2 class="h3 fw-bold text-dark mb-1">Masuk ke Akun Anda</h2>
+                    <p class="text-muted small mb-0">Masukkan alamat email dan kata sandi yang sudah terdaftar.</p>
+                </div>
+
+                <form action="{{ route('loginPost') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="nu-form-label" for="email">Alamat Email</label>
+                        <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="nama@email.com" value="{{ old('email') }}" required autofocus>
+                        @error('email')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="nu-form-label" for="password">Kata Sandi</label>
+                        <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required>
+                        @error('password')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="th-btn w-100 justify-content-center">
+                        Masuk Sekarang
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center">
+                    <p class="small text-muted mb-0">
+                        Belum memiliki akun?
+                        <a href="{{ route('register') }}" class="text-success fw-bold text-decoration-none">Daftar Akun Baru</a>
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
-
-
-    <!-- BEGIN: JS Assets-->
-    <script src="{{ asset('auth') }}/js/app.js"></script>
-    <!-- END: JS Assets-->
 </body>
 
 </html>

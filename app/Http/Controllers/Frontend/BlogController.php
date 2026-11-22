@@ -18,7 +18,7 @@ class BlogController extends Controller
     {
         //
 
-        $title = 'Berita | SMPN 2 Purwosari';
+        $title = 'Berita | SMP Islam Nurul Ulum';
         $categories = Category::all();
 
 

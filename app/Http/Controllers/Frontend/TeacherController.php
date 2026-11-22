@@ -31,12 +31,14 @@ class TeacherController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function headmaster($name)
+    public function headmaster($name = null)
     {
         //
-        $headmaster = SchoolHeadmaster::where('name', $name)->first();
+        $headmaster = $name
+            ? SchoolHeadmaster::where('name', $name)->first() ?? SchoolHeadmaster::first()
+            : SchoolHeadmaster::first();
 
-        $title = $headmaster->name . ' | SMP Islam Nurul Ulum';
+        $title = ($headmaster->name ?? 'Kepala Sekolah') . ' | SMP Islam Nurul Ulum';
 
 
         return view('frontend.teacher.headmaster-view', compact([
