@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Masuk Akun | SMP Islam Nurul Ulum Kemiri' }}</title>
+    <meta name="description" content="Masuk ke portal PPDB Online SMP Islam Nurul Ulum Kemiri untuk melengkapi formulir pendaftaran dan memantau hasil verifikasi.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="{{ route('login') }}">
     <link rel="shortcut icon" href="{{ asset('frontend/img/logo_smp.png') }}" type="image/png">
 
     <!-- Google Fonts: Plus Jakarta Sans -->

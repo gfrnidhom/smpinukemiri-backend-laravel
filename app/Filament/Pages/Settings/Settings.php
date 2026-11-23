@@ -59,10 +59,22 @@ class Settings extends BaseSettings
                                 ->label('Logo Kedua Website')
                                 ->directory('settings')
                                 ->required(),
-                            FileUpload::make('home_image')
-                                ->label('Gambar Halaman Utama')
+                            FileUpload::make('hero_bg_image')
+                                ->label('Gambar Background Hero (Beranda)')
+                                ->helperText('Foto latar penuh di bagian atas beranda. Disarankan rasio 16:9 (min. 1920×1080px). Kosongkan untuk memakai gambar default.')
+                                ->image()
+                                ->imageEditor()
+                                ->imageEditorAspectRatios([
+                                    '16:9',
+                                    '16:10',
+                                    null,
+                                ])
                                 ->directory('settings')
-                                ->required(),
+                                ->maxSize(5120),
+                            FileUpload::make('home_image')
+                                ->label('Gambar Halaman Utama (Cadangan)')
+                                ->image()
+                                ->directory('settings'),
                             ToggleButtons::make('maintenance_mode')
                                 ->label('Mode Pemeliharaan')
                                 ->required()

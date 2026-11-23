@@ -43,8 +43,13 @@ class AppServiceProvider extends ServiceProvider
 
             // Fungsi untuk membersihkan tanda petik dan backslash
             $cleanValue = function ($value) {
-                return stripslashes(trim($value, '"""'));
+                return stripslashes(trim((string) $value, '"""'));
             };
+
+            $heroBgPath = $cleanValue($settings['hero_bg_image'] ?? '');
+            $heroBgImage = (!empty($heroBgPath) && $heroBgPath !== 'null' && $heroBgPath !== '[]')
+                ? asset('storage/' . ltrim($heroBgPath, '/'))
+                : asset('frontend/img/hero-campus-apple.jpg');
 
             // Konversi ke dalam format yang lebih mudah digunakan
             $globalSettings = [
@@ -67,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
                 'instagram'        => $cleanValue($settings['instagram_url'] ?? ''),
                 'facebook'         => $cleanValue($settings['facebook_url'] ?? ''),
                 'tiktok'           => $cleanValue($settings['tiktok_url'] ?? ''),
+                'hero_bg_image'    => $heroBgImage,
                 'home_image'       => asset('storage' . '/' . $cleanValue($settings['home_image'] ?? '')),
                 'school_image'     => asset('storage' . '/' . $cleanValue($settings['school_image'] ?? '')),
                 'school_image2'    => asset('storage' . '/' . $cleanValue($settings['school_image2'] ?? '')),

@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Registrasi Akun | SMP Islam Nurul Ulum Kemiri' }}</title>
+    <meta name="description" content="Daftar akun calon siswa baru di portal PPDB Online SMP Islam Nurul Ulum Kemiri.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="{{ route('register') }}">
     <link rel="shortcut icon" href="{{ asset('frontend/img/logo_smp.png') }}" type="image/png">
 
     <!-- Google Fonts: Plus Jakarta Sans -->

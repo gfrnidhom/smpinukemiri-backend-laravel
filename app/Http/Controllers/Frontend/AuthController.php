@@ -18,7 +18,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect('/'); // Jika sudah login, alihkan ke dashboard
         }
-        $title = 'Masuk | SMP Islam Nurul Ulum';
+        $title = 'Masuk Akun | SMP Islam Nurul Ulum Kemiri';
         return view('frontend.auth.login', compact(['title']));
     }
 
@@ -27,7 +27,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect('/'); // Jika sudah login, alihkan ke dashboard
         }
-        $title = 'Registrasi | SMP Islam Nurul Ulum';
+        $title = 'Registrasi Akun PPDB | SMP Islam Nurul Ulum Kemiri';
         return view('frontend.auth.register', compact(['title']));
     }
 

@@ -4,33 +4,12 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>{{ $title ?? ($settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri') }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
+    @include('frontend._partials.seo')
     @hasSection('seo')
         @yield('seo')
-    @else
-        <meta name="description" content="SMP Islam Nurul Ulum Kemiri - Memberikan yang Terbaik Bagi Siswa. Pendidikan berkualitas, berakhlak mulia, dan lingkungan positif.">
-        <meta name="keywords" content="smp islam nurul ulum, smp nu kemiri, sekolah islam bojonegoro, pendidikan menengah, ppdb smp islam nurul ulum">
-        <meta name="author" content="SMP Islam Nurul Ulum Kemiri">
-
-        <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:title" content="{{ $title ?? 'SMP Islam Nurul Ulum Kemiri' }}">
-        <meta property="og:description" content="SMP Islam Nurul Ulum Kemiri - Memberikan yang Terbaik Bagi Siswa. Pendidikan berkualitas dan lingkungan positif.">
-        <meta property="og:image" content="{{ asset('frontend/img/logo_smp.png') }}">
-
-        <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:url" content="{{ url()->current() }}">
-        <meta property="twitter:title" content="{{ $title ?? 'SMP Islam Nurul Ulum Kemiri' }}">
-        <meta property="twitter:description" content="SMP Islam Nurul Ulum Kemiri - Memberikan yang Terbaik Bagi Siswa. Pendidikan berkualitas dan lingkungan positif.">
-        <meta property="twitter:image" content="{{ asset('frontend/img/logo_smp.png') }}">
     @endif
-
-    <link rel="canonical" href="{{ url()->current() }}">
-    <meta name="robots" content="INDEX,FOLLOW">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('frontend/img/logo_smp.png') }}">

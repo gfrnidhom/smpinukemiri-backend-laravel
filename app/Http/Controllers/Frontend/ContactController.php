@@ -15,11 +15,21 @@ class ContactController extends Controller
      */
     public function index()
     {
-        //
+        $title = 'Kontak Kami | SMP Islam Nurul Ulum Kemiri';
+        $seo = [
+            'title' => $title,
+            'description' => 'Hubungi SMP Islam Nurul Ulum Kemiri melalui telepon, WhatsApp, email, atau formulir pesan resmi untuk informasi PPDB dan layanan akademik.',
+            'keywords' => 'kontak smp islam nurul ulum kemiri, alamat smp nu kemiri malo bojonegoro, nomor wa ppdb smp nurul ulum',
+            'webpage_type' => 'ContactPage',
+            'breadcrumbs' => [
+                ['name' => 'Beranda', 'url' => route('home-dashboard')],
+                ['name' => 'Kontak Kami'],
+            ],
+        ];
 
-        $title = 'Kontak Kami | SMP Islam Nurul Ulum';
         return view('frontend.contact.contact-view', compact([
             'title',
+            'seo',
         ]));
     }
 

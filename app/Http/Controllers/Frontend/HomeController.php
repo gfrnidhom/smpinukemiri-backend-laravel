@@ -20,7 +20,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $title = 'Beranda | SMP Islam Nurul Ulum';
+        $title = 'SMP Islam Nurul Ulum Kemiri — Pendidikan Berkualitas & Berakhlakul Karimah';
 
         $programs = Program::all();
         $partners = Partner::all();
@@ -34,8 +34,31 @@ class HomeController extends Controller
         $totalClasses = Classes::count();
         $totalExtra = Program::count();
 
+        $seo = [
+            'title' => $title,
+            'description' => 'Website resmi SMP Islam Nurul Ulum Kemiri, Kec. Malo, Kab. Bojonegoro. Memadukan pendidikan akademik nasional, pembinaan akhlakul karimah, ekstrakurikuler unggulan, dan portal PPDB online.',
+            'keywords' => 'smp islam nurul ulum kemiri, smp nu kemiri, sekolah islam bojonegoro, smp malo bojonegoro, ppdb smp islam nurul ulum, pendidikan menengah islam',
+            'type' => 'website',
+            'image_alt' => 'Kampus SMP Islam Nurul Ulum Kemiri',
+            'breadcrumbs' => [
+                ['name' => 'Beranda', 'url' => route('home-dashboard')],
+            ],
+        ];
+
+        $seo = [
+            'title' => $title,
+            'description' => 'Website resmi SMP Islam Nurul Ulum Kemiri, Kec. Malo, Kab. Bojonegoro. Memadukan pendidikan akademik nasional, pembinaan akhlakul karimah, ekstrakurikuler unggulan, dan portal PPDB online.',
+            'keywords' => 'smp islam nurul ulum kemiri, smp nu kemiri, sekolah islam bojonegoro, smp malo bojonegoro, ppdb smp islam nurul ulum, pendidikan menengah islam',
+            'type' => 'website',
+            'image_alt' => 'Kampus SMP Islam Nurul Ulum Kemiri',
+            'breadcrumbs' => [
+                ['name' => 'Beranda', 'url' => route('home-dashboard')],
+            ],
+        ];
+
         return view('frontend.home-view.index', compact([
             'title',
+            'seo',
             'blogs',
             'programs',
             'partners',
@@ -47,7 +70,6 @@ class HomeController extends Controller
             'totalClasses',
             'totalExtra',
         ]));
-        //
     }
 
     /**

@@ -86,10 +86,11 @@
                 <div>
                     Copyright &copy; {{ date('Y') }} — <a href="{{ route('home-dashboard') }}" class="text-white text-decoration-none">{{ $settings['site_copyright'] ?: ($settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri') }}</a>
                 </div>
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap justify-content-center gap-3">
                     <a href="{{ route('profileSchool') }}" class="text-white-50 text-decoration-none">Profil</a>
                     <a href="{{ route('ppdb') }}" class="text-white-50 text-decoration-none">PPDB</a>
                     <a href="{{ route('contact-us') }}" class="text-white-50 text-decoration-none">Kontak</a>
+                    <a href="{{ route('sitemap') }}" class="text-white-50 text-decoration-none">Sitemap</a>
                 </div>
             </div>
         </div>

@@ -29,14 +29,44 @@ class PPDBController extends Controller
      */
     public function index()
     {
-        //
-        $title = 'PPDB | SMP Islam Nurul Ulum';
-
+        $year = date('Y');
+        $title = "PPDB Online {$year} | SMP Islam Nurul Ulum Kemiri";
 
         $ppdb = EnrollmentPeriod::where('status', 'Open')->get();
         $registrationStudent = RegistrationStudent::all();
 
-        return view('frontend.ppdb.ppdb-view', compact(['title', 'ppdb', 'registrationStudent']));
+        $seo = [
+            'title' => $title,
+            'description' => "Portal resmi Penerimaan Peserta Didik Baru (PPDB) Online {$year} SMP Islam Nurul Ulum Kemiri. Cek jadwal gelombang, persyaratan berkas, dan daftar secara daring dengan mudah.",
+            'keywords' => "ppdb {$year} smp islam nurul ulum kemiri, pendaftaran siswa baru smp nu kemiri, ppdb online bojonegoro, syarat masuk smp islam malo",
+            'breadcrumbs' => [
+                ['name' => 'Beranda', 'url' => route('home-dashboard')],
+                ['name' => "PPDB {$year}"],
+            ],
+            'schema' => [
+                '@type' => 'FAQPage',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Bagaimana cara mendaftar PPDB Online di SMP Islam Nurul Ulum Kemiri?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Buat akun calon siswa di portal resmi, masuk ke akun, pilih gelombang PPDB yang aktif, lengkapi biodata beserta dokumen persyaratan, lalu pantau hasil verifikasi dan cetak bukti pendaftaran PDF.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apa saja berkas persyaratan pendaftaran PPDB SMP Islam Nurul Ulum Kemiri?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Berkas digital maksimal 2MB per file meliputi Pas Foto resmi (JPG/PNG), Kartu Keluarga (PDF), KTP Orang Tua (JPG/PDF), Akta Kelahiran (PDF), Rapor Sekolah Asal (PDF), Ijazah/SKL (PDF), serta Kartu PIP (opsional).',
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        return view('frontend.ppdb.ppdb-view', compact(['title', 'seo', 'ppdb', 'registrationStudent']));
     }
 
     /**
@@ -44,14 +74,18 @@ class PPDBController extends Controller
      */
     public function create($id)
     {
-        //
-        $title = 'Daftar PPDB | SMP Islam Nurul Ulum';
+        $title = 'Formulir Pendaftaran PPDB | SMP Islam Nurul Ulum Kemiri';
+        $seo = [
+            'title' => $title,
+            'description' => 'Formulir pendaftaran online peserta didik baru SMP Islam Nurul Ulum Kemiri.',
+            'robots' => 'noindex, nofollow',
+        ];
 
         $ppdb = EnrollmentPeriod::where('id', $id)->first();
         $registrationNumber = RegistrationStudent::generateRegistrationNumber();
         $provinces = Provinsi::all();
 
-        return view('frontend.ppdb.ppdb-registration-view', compact(['title', 'ppdb', 'registrationNumber', 'provinces']));
+        return view('frontend.ppdb.ppdb-registration-view', compact(['title', 'seo', 'ppdb', 'registrationNumber', 'provinces']));
     }
 
     public function store(Request $request)
@@ -196,23 +230,30 @@ class PPDBController extends Controller
 
     public function result()
     {
-        //
-        $title = 'Riwayat Pendaftaran | SMP Islam Nurul Ulum';
+        $title = 'Riwayat Pendaftaran PPDB | SMP Islam Nurul Ulum Kemiri';
+        $seo = [
+            'title' => $title,
+            'description' => 'Riwayat dan status verifikasi pendaftaran PPDB SMP Islam Nurul Ulum Kemiri.',
+            'robots' => 'noindex, nofollow',
+        ];
 
         $registrationStudent = RegistrationStudent::where('user_id', Auth::user()->id)->get();
 
-
-        return view('frontend.ppdb.ppdb-result-view', compact(['title', 'registrationStudent']));
+        return view('frontend.ppdb.ppdb-result-view', compact(['title', 'seo', 'registrationStudent']));
     }
 
     public function resultDetail($registration_number)
     {
-        //
-        $title = 'Detail Pendaftaran | SMP Islam Nurul Ulum';
+        $title = 'Detail Pendaftaran PPDB | SMP Islam Nurul Ulum Kemiri';
+        $seo = [
+            'title' => $title,
+            'description' => 'Detail biodata dan berkas pendaftaran PPDB SMP Islam Nurul Ulum Kemiri.',
+            'robots' => 'noindex, nofollow',
+        ];
 
         $registrationStudent = RegistrationStudent::where('registration_number', $registration_number)->first();
 
-        return view('frontend.ppdb.ppdb-result-detail-view', compact(['title', 'registrationStudent']));
+        return view('frontend.ppdb.ppdb-result-detail-view', compact(['title', 'seo', 'registrationStudent']));
     }
     public function showResumeRegistration($registration_number)
     {

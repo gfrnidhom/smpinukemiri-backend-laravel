@@ -1,25 +1,5 @@
 @extends('frontend._partials.main')
 
-@section('seo')
-    <meta name="description" content="{{ Str::limit(strip_tags($event->description), 160) }}">
-    <meta name="keywords" content="smp islam nurul ulum, {{ $event->event_name }}">
-    <meta name="author" content="SMP Islam Nurul Ulum">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="{{ $event->event_name }}">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($event->description), 160) }}">
-    <meta property="og:image" content="{{ asset('storage/' . $event->image) }}">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="{{ $event->event_name }}">
-    <meta property="twitter:description" content="{{ Str::limit(strip_tags($event->description), 160) }}">
-    <meta property="twitter:image" content="{{ asset('storage/' . $event->image) }}">
-@endsection
-
 @section('main-content')
     <!--==============================
         Editorial Event Header Card

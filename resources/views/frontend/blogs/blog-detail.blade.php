@@ -6,26 +6,6 @@
         : asset('storage/' . ($blogs['image'] ?? ''));
 @endphp
 
-@section('seo')
-    <meta name="description" content="{{ Str::limit(strip_tags($blogs['description']), 160) }}">
-    <meta name="keywords" content="smp islam nurul ulum, {{ $blogs['title'] }}">
-    <meta name="author" content="{{ $author['name'] ?? 'SMP Islam Nurul Ulum' }}">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="{{ $blogs['title'] }}">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($blogs['description']), 160) }}">
-    <meta property="og:image" content="{{ $blogImageUrl }}">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="{{ $blogs['title'] }}">
-    <meta property="twitter:description" content="{{ Str::limit(strip_tags($blogs['description']), 160) }}">
-    <meta property="twitter:image" content="{{ $blogImageUrl }}">
-@endsection
-
 @section('main-content')
     <!--==============================
         Editorial Article Header Card

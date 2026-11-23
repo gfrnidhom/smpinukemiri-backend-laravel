@@ -5,9 +5,9 @@
         1. Full-Bleed Cinematic Editorial Hero + Floating Glass Metrics Dock
     ==============================-->
     <section class="ed-cinematic-hero" aria-labelledby="hero-heading">
-        <!-- Full-Bleed Scenic Campus Background -->
+        <!-- Full-Bleed Scenic Campus Background (Editable via Filament Settings) -->
         <img
-            src="{{ asset('frontend/img/hero-campus-apple.jpg') }}"
+            src="{{ $settings['hero_bg_image'] ?? asset('frontend/img/hero-campus-apple.jpg') }}"
             alt="Suasana kampus modern {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}"
             class="ed-cinematic-hero-bg"
         >
