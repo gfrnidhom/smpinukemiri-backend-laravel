@@ -86,7 +86,7 @@
                             </div>
                         </div>
 
-                        <div class="pt-4 mt-4 border-top d-flex align-items-center justify-content-between">
+                        <div class="pt-4 mt-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
                             <span class="small fw-semibold text-muted">Media Sosial Resmi:</span>
                             <div class="d-flex gap-2">
                                 @if(!empty($settings['facebook']))
@@ -157,7 +157,7 @@
             <!-- Full-Width Framed Map Card -->
             @if(!empty($settings['google_maps']))
                 <div class="nu-card p-3">
-                    <div class="rounded-4 overflow-hidden" style="height: 380px;">
+                    <div class="rounded-4 overflow-hidden ed-map-frame">
                         <iframe src="{{ $settings['google_maps'] }}" class="w-100 h-100 border-0" allowfullscreen="" loading="lazy"></iframe>
                     </div>
                 </div>

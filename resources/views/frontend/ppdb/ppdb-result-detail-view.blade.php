@@ -67,9 +67,9 @@
                     <div class="col-lg-4 text-center">
                         <div class="rounded-4 overflow-hidden border mx-auto shadow-xs" style="max-width: 280px; background: linear-gradient(180deg, #e7f3ec 0%, #d8ece0 100%);">
                             @if(!empty($registrationStudent->documents->pas_foto))
-                                <img src="{{ asset('storage/' . $registrationStudent->documents->pas_foto) }}" alt="{{ $registrationStudent->full_name }}" class="w-100" style="height: 350px; object-fit: cover;">
+                                <img src="{{ asset('storage/' . $registrationStudent->documents->pas_foto) }}" alt="{{ $registrationStudent->full_name }}" class="w-100 ed-student-photo">
                             @else
-                                <div class="d-flex align-items-center justify-content-center" style="height: 300px;">
+                                <div class="d-flex align-items-center justify-content-center ed-student-photo">
                                     <i class="fal fa-user fa-4x text-muted"></i>
                                 </div>
                             @endif
@@ -172,7 +172,7 @@
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="nu-table-card h-100">
-                        <div class="p-4 border-bottom bg-white">
+                        <div class="ed-table-card-header">
                             <h3 class="h6 fw-bold mb-0"><i class="far fa-users text-success me-2"></i> Data Orang Tua / Wali</h3>
                         </div>
                         <table class="nu-table">
@@ -212,7 +212,7 @@
 
                 <div class="col-lg-6">
                     <div class="nu-table-card h-100">
-                        <div class="p-4 border-bottom bg-white">
+                        <div class="ed-table-card-header">
                             <h3 class="h6 fw-bold mb-0"><i class="far fa-folder-open text-warning me-2"></i> Berkas Persyaratan yang Diunggah</h3>
                         </div>
                         <table class="nu-table">

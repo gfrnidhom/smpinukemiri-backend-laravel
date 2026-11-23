@@ -38,7 +38,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('frontend/img/logo_smp.png') }}">
     <link rel="shortcut icon" href="{{ asset('frontend/img/logo_smp.png') }}" type="image/png">
     <meta name="msapplication-TileColor" content="#046c38">
-    <meta name="theme-color" content="#046c38">
+    <meta name="theme-color" content="#eef3f8">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,4 +55,4 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}?v={{ time() }}">
 </head>
 
-<body>
+<body class="ag-glass-body">

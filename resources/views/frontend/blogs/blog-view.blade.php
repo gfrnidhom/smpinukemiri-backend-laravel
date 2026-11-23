@@ -48,11 +48,11 @@
                 <div class="nu-card p-3 p-md-4 mb-5">
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-6">
-                            <div class="rounded-4 overflow-hidden position-relative border" style="height: 320px;">
+                            <div class="rounded-4 overflow-hidden position-relative border ed-featured-thumb">
                                 <a href="{{ route('blogs-detail', $featured->slug) }}">
                                     <img src="{{ asset('storage/' . $featured->image) }}" alt="{{ $featured->title }}" class="w-100 h-100 object-fit-cover">
                                 </a>
-                                <span class="nu-post-category-badge" style="background: var(--ed-orange); color: #111827;">
+                                <span class="nu-post-category-badge accent">
                                     <i class="fas fa-bolt me-1"></i> Sorotan Utama
                                 </span>
                             </div>

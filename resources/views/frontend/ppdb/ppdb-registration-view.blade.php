@@ -208,7 +208,7 @@
                 <!-- STEP 2: ALAMAT & DOMISILI -->
                 <div class="nu-form-card">
                     <div class="nu-form-section-header">
-                        <div class="nu-form-step-badge" style="background: var(--ed-orange-soft); color: var(--ed-orange-dark);">2</div>
+                        <div class="nu-form-step-badge accent">2</div>
                         <div>
                             <h2 class="h5 fw-bold mb-0">Data Alamat &amp; Domisili</h2>
                             <p class="text-muted small mb-0">Pilih provinsi hingga desa/kelurahan dan lengkapi detail alamat rumah.</p>
@@ -358,7 +358,7 @@
                 <!-- STEP 4: UNGGAH BERKAS PERSYARATAN -->
                 <div class="nu-form-card mb-0">
                     <div class="nu-form-section-header">
-                        <div class="nu-form-step-badge" style="background: var(--ed-orange-soft); color: var(--ed-orange-dark);">4</div>
+                        <div class="nu-form-step-badge accent">4</div>
                         <div>
                             <h2 class="h5 fw-bold mb-0">Unggah Berkas Persyaratan</h2>
                             <p class="text-muted small mb-0">Pastikan ukuran masing-masing file maksimal <strong>2 MB</strong> sesuai format yang ditentukan.</p>

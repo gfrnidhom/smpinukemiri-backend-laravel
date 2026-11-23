@@ -186,31 +186,31 @@
                         <div class="d-flex flex-column gap-2 mb-4">
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> Pas Foto Resmi</span>
-                                <span class="badge bg-white text-muted border">JPG/PNG</span>
+                                <span class="ed-glass-chip-sm">JPG/PNG</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> Kartu Keluarga (KK)</span>
-                                <span class="badge bg-white text-muted border">PDF</span>
+                                <span class="ed-glass-chip-sm">PDF</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> KTP Orang Tua</span>
-                                <span class="badge bg-white text-muted border">JPG/PDF</span>
+                                <span class="ed-glass-chip-sm">JPG/PDF</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> Akta Kelahiran</span>
-                                <span class="badge bg-white text-muted border">PDF</span>
+                                <span class="ed-glass-chip-sm">PDF</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> Rapor Sekolah Asal</span>
-                                <span class="badge bg-white text-muted border">PDF</span>
+                                <span class="ed-glass-chip-sm">PDF</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-check-circle text-success me-2"></i> Ijazah / SKL</span>
-                                <span class="badge bg-white text-muted border">PDF</span>
+                                <span class="ed-glass-chip-sm">PDF</span>
                             </div>
                             <div class="ed-info-tile py-2 px-3 d-flex align-items-center justify-content-between">
                                 <span class="small fw-semibold text-dark"><i class="fas fa-info-circle text-warning me-2"></i> Kartu PIP (Opsional)</span>
-                                <span class="badge bg-white text-muted border">PDF</span>
+                                <span class="ed-glass-chip-sm">PDF</span>
                             </div>
                         </div>
 

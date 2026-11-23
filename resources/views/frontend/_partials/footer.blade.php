@@ -123,7 +123,7 @@
 <script src="{{ asset('frontend/js/main.js') }}"></script>
 
 <script>
-    // Modern Sticky Header Elevation & Subtle Scroll Reveal
+    // Apple Liquid Glass Header Elevation, Spring Reveal & Subtle Specular Pointer Glint
     document.addEventListener('DOMContentLoaded', function() {
         const header = document.querySelector('.th-header');
         if (header) {
@@ -147,6 +147,20 @@
             reveals.forEach((el) => io.observe(el));
         } else {
             reveals.forEach((el) => el.classList.add('is-visible'));
+        }
+
+        // Interactive Apple Specular Glass Glint on Desktop Fine-Pointer Devices
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        if (!prefersReducedMotion && hasFinePointer) {
+            const glassTiles = document.querySelectorAll('.ed-bento-hero-primary, .ed-metric-card, .ed-solution-item, .nu-post-card, .ed-educator-card');
+            glassTiles.forEach((card) => {
+                card.addEventListener('pointermove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--glass-x', (e.clientX - rect.left) + 'px');
+                    card.style.setProperty('--glass-y', (e.clientY - rect.top) + 'px');
+                }, { passive: true });
+            });
         }
     });
 

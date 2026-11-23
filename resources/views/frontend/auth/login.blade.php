@@ -19,48 +19,100 @@
 
     <style>
         body.ed-auth-body {
-            min-height: 100vh;
-            background: #f5f7f9;
+            min-height: 100svh;
+            background: #eef3f8;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
+            padding: 28px 16px;
+            position: relative;
+            overflow-x: clip;
         }
         .ed-auth-card {
+            position: relative;
+            z-index: 2;
             width: 100%;
             max-width: 1020px;
-            background: #ffffff;
-            border-radius: 28px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 20px 40px rgba(17, 24, 39, 0.08);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%);
+            backdrop-filter: blur(36px) saturate(200%);
+            -webkit-backdrop-filter: blur(36px) saturate(200%);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+                0 32px 72px -18px rgba(15, 23, 42, 0.18),
+                0 6px 20px -4px rgba(15, 23, 42, 0.06);
             overflow: hidden;
         }
         .ed-auth-left {
-            background: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.35) 0%, transparent 48%),
-                        linear-gradient(135deg, #03522a 0%, #046c38 58%, #058c48 100%);
+            position: relative;
+            background: linear-gradient(145deg, rgba(3, 44, 24, 0.90) 0%, rgba(4, 86, 46, 0.84) 55%, rgba(6, 76, 56, 0.92) 100%);
             color: #ffffff;
             padding: 48px 42px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            overflow: hidden;
+        }
+        .ed-auth-left::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 86% 14%, rgba(251, 191, 36, 0.34) 0%, transparent 48%),
+                radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.30) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, transparent 48%);
+            pointer-events: none;
+        }
+        .ed-auth-left > * {
+            position: relative;
+            z-index: 2;
+        }
+        .ed-auth-glass-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.4rem 0.95rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
         .ed-auth-right {
             padding: 48px 44px;
         }
         @media (max-width: 767.98px) {
+            body.ed-auth-body {
+                padding: 20px 18px;
+            }
+            .ed-auth-card {
+                border-radius: 24px;
+            }
             .ed-auth-right {
-                padding: 32px 24px;
+                padding: 28px 22px;
             }
         }
     </style>
 </head>
 
 <body class="ed-auth-body">
+    <div class="ag-ambient-bg" aria-hidden="true">
+        <span class="ag-orb ag-orb-1"></span>
+        <span class="ag-orb ag-orb-2"></span>
+        <span class="ag-orb ag-orb-3"></span>
+        <span class="ag-orb ag-orb-4"></span>
+    </div>
+
     @include('sweetalert::alert')
 
     <div class="ed-auth-card">
         <div class="row g-0">
-            <!-- Left Editorial Panel -->
+            <!-- Left Smoked Emerald Liquid Glass Panel -->
             <div class="col-lg-5 d-none d-lg-flex ed-auth-left">
                 <div>
                     <a href="{{ route('home-dashboard') }}" class="d-inline-block">
@@ -69,18 +121,18 @@
                 </div>
 
                 <div class="my-auto py-4">
-                    <span class="badge rounded-pill bg-white text-dark px-3 py-2 mb-3 fw-semibold">
-                        <i class="fas fa-graduation-cap text-success me-1"></i> Portal PPDB Online
+                    <span class="ed-auth-glass-pill mb-3">
+                        <i class="fas fa-graduation-cap text-warning"></i> Portal PPDB Online
                     </span>
                     <h1 class="h3 text-white fw-bold mb-3">
                         Selamat Datang di {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}
                     </h1>
-                    <p class="text-white-50 small mb-0">
+                    <p class="small mb-0" style="color: rgba(255, 255, 255, 0.82);">
                         Masuk ke akun Anda untuk melanjutkan pendaftaran peserta didik baru, melengkapi berkas, dan memantau hasil verifikasi.
                     </p>
                 </div>
 
-                <div class="small text-white-50">
+                <div class="small" style="color: rgba(255, 255, 255, 0.68);">
                     &copy; {{ date('Y') }} {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}
                 </div>
             </div>

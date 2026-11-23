@@ -59,7 +59,7 @@
                                     <tr>
                                         <td class="fw-semibold">{{ $index + 1 }}</td>
                                         <td>
-                                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-bold">
+                                            <span class="ed-glass-chip-sm px-3 py-2">
                                                 {{ $p->registration_number }}
                                             </span>
                                         </td>

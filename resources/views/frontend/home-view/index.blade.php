@@ -2,76 +2,46 @@
 
 @section('main-content')
     <!--==============================
-        1. Architectural Bento Hero + 4-Card Metrics Grid
+        1. Full-Bleed Cinematic Editorial Hero + Floating Glass Metrics Dock
     ==============================-->
-    <section class="ed-hero-wrapper" aria-labelledby="hero-heading">
-        <div class="container">
-            <!-- Top Bento Split -->
-            <div class="ed-bento-hero">
-                <!-- Left Cell: Architectural Forest Hero Panel -->
-                <div class="ed-bento-hero-primary">
-                    <div class="ed-bento-hero-content">
-                        <div class="ed-live-badge">
-                            <span class="ed-live-dot" aria-hidden="true"></span>
-                            <span>Penerimaan Peserta Didik Baru {{ date('Y') }}</span>
-                        </div>
+    <section class="ed-cinematic-hero" aria-labelledby="hero-heading">
+        <!-- Full-Bleed Scenic Campus Background -->
+        <img
+            src="{{ asset('frontend/img/hero-campus-apple.jpg') }}"
+            alt="Suasana kampus modern {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}"
+            class="ed-cinematic-hero-bg"
+        >
+        <div class="ed-cinematic-hero-scrim" aria-hidden="true"></div>
 
-                        <h1 id="hero-heading" class="ed-bento-hero-title">
-                            Memberikan Pendidikan <span class="ed-highlight-amber">Terbaik &amp; Berkarakter</span> Bagi Siswa
-                        </h1>
+        <div class="container ed-cinematic-hero-inner">
+            <!-- Left-Aligned Editorial Headline & Actions -->
+            <div class="ed-cinematic-hero-copy">
+                <h1 id="hero-heading" class="ed-cinematic-title">
+                    Memberikan Pendidikan <span class="ed-highlight-amber">Terbaik &amp; Berkarakter</span> Bagi Siswa
+                </h1>
 
-                        <p class="ed-bento-hero-desc">
-                            {{ strip_tags($settings['description_sort']) ?: 'SMP Islam Nurul Ulum Kemiri memadukan keunggulan akademik nasional, pembinaan akhlakul karimah, serta lingkungan belajar modern yang inklusif.' }}
-                        </p>
+                <p class="ed-cinematic-desc">
+                    {{ strip_tags($settings['description_sort']) ?: 'SMP Islam Nurul Ulum Kemiri memadukan keunggulan akademik nasional, pembinaan akhlakul karimah, serta lingkungan belajar modern yang inklusif.' }}
+                </p>
 
-                        <div class="d-flex flex-wrap align-items-center gap-3">
-                            <a href="{{ route('ppdb') }}" class="th-btn style3">
-                                Daftar PPDB {{ date('Y') }} <i class="far fa-arrow-right" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{ route('profileSchool') }}" class="ed-btn-glass">
-                                Jelajahi Profil Sekolah
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="ed-hero-highlights" aria-label="Keunggulan Utama">
-                        <span class="ed-hero-chip">
-                            <i class="fas fa-check-circle" aria-hidden="true"></i> Kurikulum Terpadu
-                        </span>
-                        <span class="ed-hero-chip">
-                            <i class="fas fa-mosque" aria-hidden="true"></i> Berakhlakul Karimah
-                        </span>
-                        <span class="ed-hero-chip">
-                            <i class="fas fa-award" aria-hidden="true"></i> Pendidik Tersertifikasi
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Right Cell: Visual Media & Quick Action Overlay -->
-                <div class="ed-bento-hero-media">
-                    <img src="{{ $settings['home_image'] }}" alt="Siswa dan lingkungan belajar {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}">
-                    <div class="ed-bento-media-overlay">
-                        <div>
-                            <strong>{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}</strong>
-                            <span>Lingkungan Belajar Kondusif &amp; Islami</span>
-                        </div>
-                        @if(!empty($settings['video_youtube1']))
-                            <a href="{{ $settings['video_youtube1'] }}" class="ed-nav-btn-dark popup-video" aria-label="Tonton video profil sekolah">
-                                <span>Video</span>
-                                <span class="ed-arrow-circle" aria-hidden="true"><i class="fas fa-play"></i></span>
-                            </a>
-                        @else
-                            <a href="{{ route('about-us') }}" class="ed-nav-btn-dark">
-                                <span>Tentang</span>
-                                <span class="ed-arrow-circle" aria-hidden="true"><i class="far fa-arrow-right"></i></span>
-                            </a>
-                        @endif
-                    </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 ed-hero-actions">
+                    <a href="{{ route('ppdb') }}" class="th-btn style3">
+                        Daftar PPDB {{ date('Y') }} <i class="far fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="{{ route('profileSchool') }}" class="ed-btn-glass">
+                        Jelajahi Profil Sekolah
+                    </a>
+                    @if(!empty($settings['video_youtube1']))
+                        <a href="{{ $settings['video_youtube1'] }}" class="ed-btn-glass ed-btn-glass-video popup-video" aria-label="Tonton video profil sekolah">
+                            <span class="ed-video-dot" aria-hidden="true"><i class="fas fa-play"></i></span>
+                            <span>Video Profil</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Bottom Bento 4-Column Metrics Strip -->
-            <div class="ed-bento-metrics" role="region" aria-label="Statistik Utama Sekolah">
+            <!-- Floating Apple Liquid Glass 4-Column Metrics Dock -->
+            <div class="ed-bento-metrics ed-cinematic-metrics" role="region" aria-label="Statistik Utama Sekolah">
                 <div class="ed-metric-card">
                     <div class="ed-metric-icon" aria-hidden="true">
                         <i class="fal fa-user-graduate"></i>
@@ -217,27 +187,27 @@
                         {{ strip_tags($settings['description_sort']) }}
                     </p>
                     <div class="row g-3 mb-4">
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
-                                <i class="fas fa-check-circle text-success" aria-hidden="true"></i>
+                                <i class="fas fa-check-circle text-success flex-shrink-0" aria-hidden="true"></i>
                                 <span class="ed-info-value">Pembelajaran Inovatif</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
-                                <i class="fas fa-check-circle text-warning" aria-hidden="true"></i>
+                                <i class="fas fa-check-circle text-warning flex-shrink-0" aria-hidden="true"></i>
                                 <span class="ed-info-value">Budaya Kolaboratif</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
-                                <i class="fas fa-check-circle text-success" aria-hidden="true"></i>
+                                <i class="fas fa-check-circle text-success flex-shrink-0" aria-hidden="true"></i>
                                 <span class="ed-info-value">Berdampak ke Masyarakat</span>
                             </div>
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
-                                <i class="fas fa-check-circle text-warning" aria-hidden="true"></i>
+                                <i class="fas fa-check-circle text-warning flex-shrink-0" aria-hidden="true"></i>
                                 <span class="ed-info-value">Pengembangan Berkelanjutan</span>
                             </div>
                         </div>

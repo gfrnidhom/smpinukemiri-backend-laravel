@@ -209,11 +209,11 @@
                         </div>
 
                         <div class="ed-sidebar-promo">
-                            <span class="badge rounded-pill bg-white text-dark px-3 py-1 mb-2 fw-bold small">
+                            <span class="ed-section-pill">
                                 PPDB {{ date('Y') }}
                             </span>
                             <h3 class="h5 text-white fw-bold mb-2">Pendaftaran Siswa Baru</h3>
-                            <p class="small text-white-50 mb-3">
+                            <p class="small mb-3" style="color: rgba(255, 255, 255, 0.84);">
                                 Daftarkan putra-putri Anda di {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}.
                             </p>
                             <a href="{{ route('ppdb') }}" class="ed-btn-white w-100">
