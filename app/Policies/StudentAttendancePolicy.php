@@ -34,11 +34,11 @@ class StudentAttendancePolicy
 
     public function exportReport(User $user): bool
     {
-        return $user->canAccessAdminPortal();
+        return $user->isAdmin() || $user->isHomeroom();
     }
 
     public function manageIdCards(User $user): bool
     {
-        return $user->canAccessAdminPortal();
+        return $user->isAdmin() || $user->isHomeroom();
     }
 }

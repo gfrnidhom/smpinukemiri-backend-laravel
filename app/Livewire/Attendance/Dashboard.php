@@ -18,11 +18,13 @@ use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.attendance')]
 #[Title('Dashboard & Statistik Absensi')]
 class Dashboard extends Component
 {
+    use WithPagination;
     public ?int $filterClassId = null;
 
     protected function cacheKey(string $suffix): string
@@ -222,6 +224,11 @@ class Dashboard extends Component
         });
     }
 
+    public function updatedFilterClassId(): void
+    {
+        $this->resetPage();
+    }
+
     public function getRecentAttendancesProperty()
     {
         return StudentAttendance::query()
@@ -229,8 +236,7 @@ class Dashboard extends Component
             ->when($this->filterClassId, fn ($q) => $q->where('class_id', $this->filterClassId))
             ->orderByDesc('attendance_date')
             ->orderByDesc('id')
-            ->limit(10)
-            ->get();
+            ->paginate(10);
     }
 
     public function render()

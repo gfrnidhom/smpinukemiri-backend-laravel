@@ -2,7 +2,8 @@
     @php
         $report = $this->report;
         $summary = $report['summary'];
-        $rows = $report['rows'];
+        $paginatedRows = $this->paginatedRows;
+        $rows = $paginatedRows->items();
         $dates = $report['dates'];
         $effective = $this->effectiveDates;
 
@@ -313,6 +314,12 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+        @endif
+
+        @if($paginatedRows->hasPages())
+            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/60">
+                {{ $paginatedRows->links() }}
             </div>
         @endif
     </div>

@@ -17,15 +17,19 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button"
-                    wire:click="finalizeTodayAlpha"
-                    wire:confirm="Finalisasi absensi tanggal {{ $attendanceDate }}? Semua siswa aktif yang belum scan akan otomatis ditandai ALPA."
-                    class="shadcn-btn-accent h-9 rounded-full text-xs px-4">
-                Auto-Alpa Belum Scan
-            </button>
-            <a href="{{ route('attendance.id-cards') }}" wire:navigate class="shadcn-btn-outline h-9 rounded-full text-xs px-4">
-                Cetak Kartu QR Siswa
-            </a>
+            @can('finalize-daily-alpha')
+                <button type="button"
+                        wire:click="finalizeTodayAlpha"
+                        wire:confirm="Finalisasi absensi tanggal {{ $attendanceDate }}? Semua siswa aktif yang belum scan akan otomatis ditandai ALPA."
+                        class="shadcn-btn-accent h-9 rounded-full text-xs px-4">
+                    Auto-Alpa Belum Scan
+                </button>
+            @endcan
+            @can('manage-id-cards')
+                <a href="{{ route('attendance.id-cards') }}" wire:navigate class="shadcn-btn-outline h-9 rounded-full text-xs px-4">
+                    Cetak Kartu QR Siswa
+                </a>
+            @endcan
             <a href="{{ route('attendance.input') }}" wire:navigate class="shadcn-btn-secondary h-9 rounded-full text-xs px-4">
                 Input Manual Kelas
             </a>

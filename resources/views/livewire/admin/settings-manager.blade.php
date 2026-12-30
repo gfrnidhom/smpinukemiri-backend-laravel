@@ -1,13 +1,13 @@
 <div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Pengaturan Website</p>
-            <h2 class="text-xl font-semibold tracking-tight text-zinc-900">{{ $config['title'] }}</h2>
+            <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#046c38] mb-1.5">Konfigurasi Sistem</span>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">{{ $config['title'] }}</h2>
         </div>
-        <div class="inline-flex h-9 items-center rounded-md bg-zinc-100 p-1 text-xs">
+        <div class="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white border border-slate-200/80 p-1 text-xs shadow-xs">
             @foreach(['general' => 'Umum', 'about' => 'Tentang Kami', 'contact' => 'Kontak Kami', 'attendance' => 'Absensi & WA'] as $secKey => $secLabel)
                 <a href="{{ route('admin.settings', ['section' => $secKey]) }}" wire:navigate
-                   class="px-3 py-1 rounded font-medium transition {{ $section === $secKey ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900' }}">
+                   class="px-3.5 py-1.5 rounded-lg font-semibold transition {{ $section === $secKey ? 'bg-[#046c38] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
                     {{ $secLabel }}
                 </a>
             @endforeach

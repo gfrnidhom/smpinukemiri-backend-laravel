@@ -4,15 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Panel Admin & Absensi' }} — SMP Islam Nurul Ulum Kemiri</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css'])
     @livewireStyles
     <style>
-        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif; }
     </style>
 </head>
-<body class="h-full bg-[#F7FAF8] text-slate-900" x-data="{ sidebarOpen: false }">
+<body class="h-full bg-[#F5F8F6] text-slate-900" x-data="{ sidebarOpen: false }">
     @php
         $user = auth()->user();
         $isAdmin = $user && $user->isAdmin();
@@ -30,20 +31,20 @@
              class="fixed inset-0 z-40 bg-slate-950/30 lg:hidden"
              style="display: none;"></div>
 
-        {{-- Calm Editorial Sidebar --}}
+        {{-- Modern Institutional Sidebar (Fixed/Sticky — Never Scrolls Away) --}}
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-[244px] bg-white border-r border-slate-200/80 flex flex-col transition-transform duration-200 lg:translate-x-0 lg:static lg:inset-auto shrink-0"
+            class="fixed inset-y-0 left-0 z-50 w-[264px] h-screen bg-white border-r border-slate-200/75 flex flex-col transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 shadow-[2px_0_16px_-12px_rgba(15,23,42,0.08)]"
         >
             {{-- Brand --}}
-            <div class="h-14 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
-                <a href="{{ route('attendance.dashboard') }}" wire:navigate class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-lg bg-[#046c38] text-amber-200 flex items-center justify-center font-bold text-xs tracking-tight border border-amber-300/40">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
+                <a href="{{ route('attendance.dashboard') }}" wire:navigate class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#046c38] text-amber-200 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-sm ring-2 ring-amber-300/40">
                         SN
                     </div>
                     <div class="leading-tight">
-                        <p class="text-[13px] font-semibold tracking-[-0.01em] text-slate-900">SMP NU Kemiri</p>
-                        <p class="text-[11px] text-slate-400">Sistem Absensi</p>
+                        <p class="text-[13.5px] font-bold tracking-[-0.015em] text-slate-900">SMP NU Kemiri</p>
+                        <p class="text-[11px] font-medium text-emerald-700">Portal Admin &amp; Absensi</p>
                     </div>
                 </a>
                 <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -109,13 +110,15 @@
                             </svg>
                             <span>Cek Per Siswa</span>
                         </a>
-                        <a href="{{ route('attendance.report') }}" wire:navigate
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.report') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.report') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                            </svg>
-                            <span>Laporan &amp; Matriks</span>
-                        </a>
+                        @can('view-attendance-reports')
+                            <a href="{{ route('attendance.report') }}" wire:navigate
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.report') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.report') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                                </svg>
+                                <span>Laporan &amp; Matriks</span>
+                            </a>
+                        @endcan
                     </div>
                 </div>
 
@@ -137,20 +140,24 @@
                             </svg>
                             <span>Data &amp; Detail Siswa</span>
                         </a>
-                        <a href="{{ route('attendance.id-cards') }}" wire:navigate
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.id-cards') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.id-cards') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
-                            </svg>
-                            <span>Kartu Pelajar QR</span>
-                        </a>
-                        <a href="{{ route('attendance.promotion') }}" wire:navigate
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.promotion') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.promotion') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-                            </svg>
-                            <span>Kenaikan Kelas</span>
-                        </a>
+                        @can('manage-id-cards')
+                            <a href="{{ route('attendance.id-cards') }}" wire:navigate
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.id-cards') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.id-cards') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                                </svg>
+                                <span>Kartu Pelajar QR</span>
+                            </a>
+                        @endcan
+                        @can('manage-class-promotion')
+                            <a href="{{ route('attendance.promotion') }}" wire:navigate
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ request()->routeIs('attendance.promotion') ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('attendance.promotion') ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                                </svg>
+                                <span>Kenaikan Kelas</span>
+                            </a>
+                        @endcan
                     </div>
                 </div>
 
@@ -231,61 +238,59 @@
 
         {{-- Right Area --}}
         <div class="flex-1 flex flex-col min-w-0">
-            {{-- Crisp Minimal Topbar --}}
-            <header class="h-14 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+            {{-- Modern Sticky Topbar --}}
+            <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/75 px-5 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
                 <div class="flex items-center gap-3 flex-1 max-w-md">
-                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
                     </button>
 
                     <form action="{{ route('attendance.students') }}" method="GET" class="relative hidden sm:block w-full">
-                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
                         <input type="text"
                                name="search"
                                placeholder="Cari nama atau NIS siswa..."
-                               class="w-full h-8 pl-8 pr-3 rounded-lg border border-slate-200 bg-slate-50/70 text-xs text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-slate-400 focus:outline-none transition" />
+                               class="w-full h-9 pl-9 pr-3.5 rounded-xl border border-slate-200/90 bg-slate-50/80 text-xs text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-[#046c38] focus:ring-4 focus:ring-[#046c38]/10 focus:outline-none transition" />
                     </form>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <span class="hidden md:inline-block text-xs text-slate-500">
+                    <span class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1 text-[11.5px] font-medium text-slate-600">
                         {{ now()->locale('id')->translatedFormat('l, d F Y') }}
                     </span>
 
-                    <div class="h-4 w-px bg-slate-200 hidden md:block"></div>
-
-                    <a href="{{ route('home-dashboard') }}" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition">
+                    <a href="{{ route('home-dashboard') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#046c38] hover:border-emerald-200 hover:bg-emerald-50/50 transition">
                         Website
                     </a>
 
                     @if($user)
                         <div class="relative" x-data="{ menuOpen: false }">
                             <button type="button" @click="menuOpen = !menuOpen"
-                                    class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg hover:bg-slate-100 transition">
-                                <div class="w-7 h-7 rounded-md bg-[#046c38] text-amber-100 flex items-center justify-center text-[11px] font-semibold">
+                                    class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-transparent hover:border-slate-200 hover:bg-slate-50 transition">
+                                <div class="w-8 h-8 rounded-xl bg-[#046c38] text-amber-100 flex items-center justify-center text-[11px] font-bold shadow-xs">
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
                                 </div>
                                 <div class="hidden sm:block text-left leading-tight">
-                                    <p class="text-xs font-medium text-slate-800 max-w-[120px] truncate">{{ $user->name }}</p>
-                                    <p class="text-[10px] text-slate-400">{{ $user->role_label }}</p>
+                                    <p class="text-xs font-semibold text-slate-800 max-w-[130px] truncate">{{ $user->name }}</p>
+                                    <p class="text-[10.5px] text-slate-400">{{ $user->role_label }}</p>
                                 </div>
                             </button>
 
                             <div x-show="menuOpen" @click.outside="menuOpen = false" x-transition
-                                 class="absolute right-0 mt-1.5 w-48 rounded-lg border border-slate-200 bg-white shadow-lg py-1 z-50"
+                                 class="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 bg-white shadow-xl py-1.5 z-50"
                                  style="display: none;">
-                                <div class="px-3 py-2 border-b border-slate-100">
-                                    <p class="text-xs font-semibold text-slate-900 truncate">{{ $user->name }}</p>
+                                <div class="px-3.5 py-2.5 border-b border-slate-100">
+                                    <p class="text-xs font-bold text-slate-900 truncate">{{ $user->name }}</p>
                                     <p class="text-[11px] text-slate-400 truncate">{{ $user->email }}</p>
                                 </div>
-                                <form method="POST" action="{{ route('attendance.logout') }}">
+                                <form method="POST" action="{{ route('attendance.logout') }}" class="p-1">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
-                                        Keluar
+                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                                        Keluar dari Panel
                                     </button>
                                 </form>
                             </div>
@@ -294,7 +299,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-4 sm:p-6 max-w-[1320px] w-full mx-auto">
+            <main class="flex-1 p-5 sm:p-8 max-w-[1360px] w-full mx-auto">
                 {{ $slot }}
             </main>
         </div>

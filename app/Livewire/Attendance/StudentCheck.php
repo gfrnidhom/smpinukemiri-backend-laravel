@@ -6,15 +6,18 @@ use App\Models\Classes;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Services\AttendanceAnalyticsService;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.attendance')]
 #[Title('Cek Absensi Per Siswa')]
 class StudentCheck extends Component
 {
+    use WithPagination;
     #[Url(as: 'student')]
     public ?int $selectedStudentId = null;
 
@@ -87,10 +90,17 @@ class StudentCheck extends Component
         );
     }
 
+    public function updated($property): void
+    {
+        if (in_array($property, ['filterClassId', 'selectedStudentId', 'selectedYear', 'selectedRange', 'filterMonth', 'filterStatus', 'searchQuery'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function getHistoryProperty()
     {
         if (! $this->selectedStudentId) {
-            return collect();
+            return new LengthAwarePaginator([], 0, 15);
         }
 
         return StudentAttendance::query()
@@ -100,8 +110,7 @@ class StudentCheck extends Component
             ->when($this->filterMonth, fn ($q) => $q->whereMonth('attendance_date', $this->filterMonth))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->orderByDesc('attendance_date')
-            ->limit(120)
-            ->get();
+            ->paginate(15);
     }
 
     public function getAvailableYearsProperty(): array

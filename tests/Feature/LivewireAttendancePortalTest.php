@@ -82,6 +82,10 @@ it('renders all Livewire + Tailwind shadcn attendance pages, saves daily attenda
     $this->get(route('attendance.check', ['student' => $this->student->id]))->assertSuccessful()->assertSee('Indikator Absensi Per Tanggal');
     $this->get(route('attendance.students'))->assertSuccessful()->assertSee('Dewi Lestari');
     $this->get(route('attendance.students.show', $this->student))->assertSuccessful()->assertSee('Dewi Lestari');
+
+    // Reports & CSV export require Wali Kelas or Admin
+    $wali = User::factory()->create(['username' => 'wali_portal_rpt', 'role' => User::ROLE_HOMEROOM]);
+    $this->actingAs($wali);
     $this->get(route('attendance.report'))->assertSuccessful()->assertSee('Laporan & Rekapitulasi Absensi');
 
     // CSV download via Livewire

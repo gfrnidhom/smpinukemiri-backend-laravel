@@ -69,9 +69,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/ppdb/showResumeRegistration/{registration_number}', [PPDBController::class, 'showResumeRegistration'])->name('ppdb.showResumeRegistration');
     Route::get('/download-student-files/{id}', [PPDBController::class, 'downloadStudentFiles'])->name('ppdb.downloadFiles');
 
-    // Admin Attendance PDF Reports
-    Route::get('/admin/attendance/report-pdf', [AttendanceReportController::class, 'reportPdf'])->name('admin.attendance.report-pdf');
-    Route::get('/admin/attendance/student/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])->name('admin.attendance.student-pdf');
+    // Admin Attendance PDF Reports (Admin & Wali Kelas only)
+    Route::get('/admin/attendance/report-pdf', [AttendanceReportController::class, 'reportPdf'])
+        ->middleware('can:view-attendance-reports')
+        ->name('admin.attendance.report-pdf');
+    Route::get('/admin/attendance/student/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])
+        ->middleware('can:view-attendance-reports')
+        ->name('admin.attendance.student-pdf');
 });
 
 // Panel Admin Utama (Livewire + Tailwind CSS + shadcn UI — Non-Filament)
@@ -80,8 +84,12 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware(EnsureAttendanceAccess::class)->group(function () {
         Route::get('/', AttendanceDashboard::class)->name('admin.dashboard');
-        Route::get('/manage/{resource}', AdminResourceManager::class)->name('admin.resource');
-        Route::get('/settings/{section?}', AdminSettingsManager::class)->name('admin.settings');
+        Route::get('/manage/{resource}', AdminResourceManager::class)
+            ->middleware('can:manage-admin-resources')
+            ->name('admin.resource');
+        Route::get('/settings/{section?}', AdminSettingsManager::class)
+            ->middleware('can:manage-settings')
+            ->name('admin.settings');
     });
 });
 
@@ -96,12 +104,23 @@ Route::prefix('absensi')->name('attendance.')->group(function () {
         Route::get('/cek-siswa', AttendanceStudentCheck::class)->name('check');
         Route::get('/siswa', AttendanceStudentIndex::class)->name('students');
         Route::get('/siswa/{student}', AttendanceStudentDetail::class)->name('students.show');
-        Route::get('/kartu-qr', AttendanceStudentIdCards::class)->name('id-cards');
-        Route::get('/kenaikan-kelas', AttendanceClassPromotion::class)->name('promotion');
-        Route::get('/laporan', AttendanceReport::class)->name('report');
 
-        Route::get('/laporan/pdf', [AttendanceReportController::class, 'reportPdf'])->name('report-pdf');
-        Route::get('/siswa/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])->name('student-pdf');
+        Route::get('/kartu-qr', AttendanceStudentIdCards::class)
+            ->middleware('can:manage-id-cards')
+            ->name('id-cards');
+        Route::get('/kenaikan-kelas', AttendanceClassPromotion::class)
+            ->middleware('can:manage-class-promotion')
+            ->name('promotion');
+        Route::get('/laporan', AttendanceReport::class)
+            ->middleware('can:view-attendance-reports')
+            ->name('report');
+
+        Route::get('/laporan/pdf', [AttendanceReportController::class, 'reportPdf'])
+            ->middleware('can:view-attendance-reports')
+            ->name('report-pdf');
+        Route::get('/siswa/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])
+            ->middleware('can:view-attendance-reports')
+            ->name('student-pdf');
 
         Route::post('/logout', function (\Illuminate\Http\Request $request) {
             Auth::logout();

@@ -9,16 +9,20 @@ use App\Models\Classes;
 use App\Models\SchoolHoliday;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
-use Outerweb\Settings\Models\Setting;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
+use Outerweb\Settings\Models\Setting;
 
 #[Layout('layouts.attendance')]
 #[Title('Input Absensi Harian')]
 class DailyInput extends Component
 {
+    use WithPagination;
     public string $attendanceDate;
     public ?int $selectedClassId = null;
     public array $rows = [];
@@ -34,13 +38,30 @@ class DailyInput extends Component
     public function updatedAttendanceDate(): void
     {
         $this->flashMessage = null;
+        $this->resetPage();
         $this->loadStudents();
     }
 
     public function updatedSelectedClassId(): void
     {
         $this->flashMessage = null;
+        $this->resetPage();
         $this->loadStudents();
+    }
+
+    public function getPaginatedRowsProperty(): LengthAwarePaginator
+    {
+        $perPage = 15;
+        $page = $this->getPage();
+        $sliced = array_slice($this->rows, ($page - 1) * $perPage, $perPage, true);
+
+        return new LengthAwarePaginator(
+            $sliced,
+            count($this->rows),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
     }
 
     public function loadStudents(): void
@@ -150,6 +171,8 @@ class DailyInput extends Component
 
     public function finalizeUnrecordedAlpha(): void
     {
+        Gate::authorize('finalize-daily-alpha');
+
         if (! $this->selectedClassId) {
             return;
         }

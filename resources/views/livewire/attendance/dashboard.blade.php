@@ -249,6 +249,12 @@
                         </tbody>
                     </table>
                 </div>
+
+                @if($this->recentAttendances->hasPages())
+                    <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/60">
+                        {{ $this->recentAttendances->links() }}
+                    </div>
+                @endif
             @endif
         </div>
 

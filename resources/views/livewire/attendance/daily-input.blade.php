@@ -42,12 +42,14 @@
                 <button type="button" wire:click="markAll('hadir')" class="shadcn-btn-outline">
                     Tandai Semua Hadir
                 </button>
-                <button type="button"
-                        wire:click="finalizeUnrecordedAlpha"
-                        wire:confirm="Tandai semua siswa di kelas ini yang BELUM punya catatan absensi hari ini sebagai Alpa?"
-                        class="shadcn-btn-secondary">
-                    Auto-Alpa Belum Scan
-                </button>
+                @can('finalize-daily-alpha')
+                    <button type="button"
+                            wire:click="finalizeUnrecordedAlpha"
+                            wire:confirm="Tandai semua siswa di kelas ini yang BELUM punya catatan absensi hari ini sebagai Alpa?"
+                            class="shadcn-btn-secondary">
+                        Auto-Alpa Belum Scan
+                    </button>
+                @endcan
                 <button type="button" wire:click="saveAttendance" class="shadcn-btn-primary" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="saveAttendance">Simpan Absensi</span>
                     <span wire:loading wire:target="saveAttendance">Menyimpan...</span>
@@ -103,9 +105,10 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-zinc-100">
-                        @foreach($rows as $studentId => $row)
+                        @php $paginatedRows = $this->paginatedRows; @endphp
+                        @foreach($paginatedRows->items() as $studentId => $row)
                             <tr wire:key="lw-att-{{ $studentId }}" class="hover:bg-zinc-50/70">
-                                <td class="px-4 py-3 text-xs text-zinc-400">{{ $loop->iteration }}</td>
+                                <td class="px-4 py-3 text-xs text-zinc-400">{{ ($paginatedRows->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('attendance.students.show', $studentId) }}" wire:navigate class="font-medium text-zinc-900 hover:underline">
@@ -151,6 +154,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if($paginatedRows->hasPages())
+                <div class="px-5 py-3 border-t border-slate-100 bg-white">
+                    {{ $paginatedRows->links() }}
+                </div>
+            @endif
 
             <div class="px-5 py-3.5 bg-zinc-50 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3">
                 <p class="text-xs text-zinc-500">

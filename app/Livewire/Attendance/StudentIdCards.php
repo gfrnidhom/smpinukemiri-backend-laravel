@@ -5,6 +5,7 @@ namespace App\Livewire\Attendance;
 use App\Models\Classes;
 use App\Models\Student;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -32,8 +33,15 @@ class StudentIdCards extends Component
         $this->resetPage();
     }
 
+    public function mount(): void
+    {
+        Gate::authorize('manage-id-cards');
+    }
+
     public function generateMissingTokens(): void
     {
+        Gate::authorize('manage-id-cards');
+
         $count = 0;
         Student::query()
             ->whereNull('qr_token')
@@ -52,6 +60,8 @@ class StudentIdCards extends Component
 
     public function regenerateToken(int $studentId): void
     {
+        Gate::authorize('manage-id-cards');
+
         $student = Student::find($studentId);
         if (! $student) {
             return;

@@ -11,11 +11,13 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.attendance')]
 #[Title('Kenaikan Kelas & Kelulusan Siswa')]
 class ClassPromotion extends Component
 {
+    use WithPagination;
     public ?int $sourceClassId = null;
     public ?int $targetClassId = null;
     public ?int $fromAcademicYearId = null;
@@ -34,7 +36,7 @@ class ClassPromotion extends Component
 
     public function mount(): void
     {
-        Gate::authorize('access-attendance-portal');
+        Gate::authorize('manage-class-promotion');
 
         // Default to highest class first (e.g. IX before VIII before VII) to encourage safe top-down order
         $this->sourceClassId = Classes::query()->orderByDesc('name')->value('id');
@@ -48,6 +50,7 @@ class ClassPromotion extends Component
     {
         $this->flashMessage = null;
         $this->confirmTargetOccupied = false;
+        $this->resetPage();
         $this->selectAllInSourceClass();
     }
 
@@ -88,7 +91,7 @@ class ClassPromotion extends Component
 
     public function processPromotion(): void
     {
-        Gate::authorize('access-attendance-portal');
+        Gate::authorize('manage-class-promotion');
 
         $rules = [
             'sourceClassId' => ['required', 'integer'],
@@ -156,7 +159,7 @@ class ClassPromotion extends Component
 
     public function rollbackLastBatch(): void
     {
-        Gate::authorize('access-attendance-portal');
+        Gate::authorize('manage-class-promotion');
 
         if (empty($this->lastBatchSnapshot)) {
             return;
@@ -276,6 +279,21 @@ class ClassPromotion extends Component
             ->orderBy('first_name')
             ->orderBy('last_name')
             ->get();
+    }
+
+    public function getPaginatedSourceStudentsProperty()
+    {
+        if (! $this->sourceClassId) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+        }
+
+        return Student::query()
+            ->with('classes')
+            ->where('class_id', $this->sourceClassId)
+            ->where('status', 'active')
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->paginate(15);
     }
 
     public function render()

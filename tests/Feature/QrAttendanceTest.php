@@ -35,7 +35,8 @@ it('auto-generates unique qr_token for students and renders QR ID Cards page', f
     expect($this->student->qr_token)->not->toBeEmpty();
     expect($this->student->qr_token)->toStartWith('SMPNU-20260099-');
 
-    $this->actingAs($this->teacher);
+    $wali = User::factory()->create(['username' => 'wali_qr_card', 'role' => User::ROLE_HOMEROOM]);
+    $this->actingAs($wali);
 
     $this->get(route('attendance.id-cards'))
         ->assertSuccessful()

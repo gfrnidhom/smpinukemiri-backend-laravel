@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(StudentAttendance::class, StudentAttendancePolicy::class);
 
         Gate::define('access-attendance-portal', fn (User $user): bool => $user->canAccessAdminPortal());
+        Gate::define('view-attendance-reports', fn (User $user): bool => $user->isAdmin() || $user->isHomeroom());
+        Gate::define('manage-id-cards', fn (User $user): bool => $user->isAdmin() || $user->isHomeroom());
+        Gate::define('finalize-daily-alpha', fn (User $user): bool => $user->canAccessAdminPortal());
+        Gate::define('manage-class-promotion', fn (User $user): bool => $user->isAdmin());
         Gate::define('manage-admin-resources', fn (User $user): bool => $user->isAdmin());
         Gate::define('manage-settings', fn (User $user): bool => $user->isAdmin());
 

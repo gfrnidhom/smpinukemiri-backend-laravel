@@ -147,7 +147,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($this->sourceStudents as $student)
+                        @foreach($this->paginatedSourceStudents as $student)
                             @php $isLocked = in_array((int) $student->id, $lockedIds, true); @endphp
                             <tr class="{{ $isLocked ? 'bg-amber-50/40' : 'hover:bg-slate-50/70' }}">
                                 <td class="px-6 py-3">
@@ -174,6 +174,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if($this->paginatedSourceStudents->hasPages())
+                <div class="px-6 py-3 border-t border-slate-100 bg-white">
+                    {{ $this->paginatedSourceStudents->links() }}
+                </div>
+            @endif
 
             <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <p class="text-xs text-slate-500">

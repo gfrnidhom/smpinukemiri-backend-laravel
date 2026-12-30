@@ -6,15 +6,19 @@ use App\Models\AcademicYear;
 use App\Models\Classes;
 use App\Services\AttendanceAnalyticsService;
 use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[Layout('layouts.attendance')]
 #[Title('Laporan Absensi Siswa')]
 class Report extends Component
 {
+    use WithPagination;
     public ?int $selectedClassId = null;
     public ?int $selectedAcademicYearId = null;
     public string $search = '';
@@ -27,6 +31,8 @@ class Report extends Component
 
     public function mount(): void
     {
+        Gate::authorize('view-attendance-reports');
+
         $now = Carbon::now();
         $this->selectedMonth = (int) $now->month;
         $this->selectedYear = (int) $now->year;
@@ -75,6 +81,29 @@ class Report extends Component
         return $report;
     }
 
+    public function updated($property): void
+    {
+        if (in_array($property, ['selectedClassId', 'selectedAcademicYearId', 'search', 'periodMode', 'selectedMonth', 'selectedYear', 'startDate', 'endDate'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function getPaginatedRowsProperty(): LengthAwarePaginator
+    {
+        $allRows = $this->report['rows'];
+        $perPage = 15;
+        $page = $this->getPage();
+        $items = array_slice($allRows, ($page - 1) * $perPage, $perPage);
+
+        return new LengthAwarePaginator(
+            $items,
+            count($allRows),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+    }
+
     public function getClassesListProperty()
     {
         return Classes::query()->orderBy('name')->get();
@@ -106,6 +135,8 @@ class Report extends Component
 
     public function exportCsv(): StreamedResponse
     {
+        Gate::authorize('view-attendance-reports');
+
         $report = $this->report;
         $dates = $this->effectiveDates;
         $className = $this->selectedClassId
@@ -148,6 +179,8 @@ class Report extends Component
 
     public function exportExcel(): StreamedResponse
     {
+        Gate::authorize('view-attendance-reports');
+
         $report = $this->report;
         $dates = $this->effectiveDates;
         $className = $this->selectedClassId

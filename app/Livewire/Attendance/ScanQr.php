@@ -7,6 +7,7 @@ use App\Actions\Attendance\RecordQrAttendanceAction;
 use App\Models\SchoolHoliday;
 use App\Models\StudentAttendance;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Outerweb\Settings\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -33,7 +34,7 @@ class ScanQr extends Component
 
     public function finalizeTodayAlpha(): void
     {
-        $this->authorize('scan', StudentAttendance::class);
+        Gate::authorize('finalize-daily-alpha');
 
         $result = app(FinalizeDailyAlphaAction::class)->execute(
             date: $this->attendanceDate,

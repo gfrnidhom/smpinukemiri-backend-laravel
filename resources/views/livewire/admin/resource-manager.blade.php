@@ -1,11 +1,16 @@
 <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">{{ $config['group'] }}</p>
-            <h2 class="text-xl font-semibold tracking-tight text-zinc-900">{{ $config['label'] }}</h2>
+            <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#046c38] mb-1.5">{{ $config['group'] }}</span>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">{{ $config['label'] }}</h2>
         </div>
-        <div class="flex items-center gap-2">
-            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari {{ strtolower($config['label']) }}..." class="shadcn-input w-56" />
+        <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari {{ strtolower($config['label']) }}..." class="shadcn-input w-60 pl-9" />
+            </div>
             <button type="button" wire:click="openCreate" class="shadcn-btn-primary">
                 + Tambah {{ $config['singular'] }}
             </button>
@@ -27,20 +32,20 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
-                    <thead class="bg-zinc-50 text-xs text-zinc-500 border-b border-zinc-200">
+                    <thead class="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                         <tr>
                             @foreach($config['columns'] as $col)
-                                <th class="px-4 py-3 font-medium">{{ $col['label'] }}</th>
+                                <th class="px-5 py-3.5 font-semibold">{{ $col['label'] }}</th>
                             @endforeach
                             @if($resource === 'teachers')
-                                <th class="px-4 py-3 font-medium">Akun Login</th>
+                                <th class="px-5 py-3.5 font-semibold">Akun Login</th>
                             @endif
-                            <th class="px-4 py-3 font-medium text-right">Aksi</th>
+                            <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-zinc-100">
+                    <tbody class="divide-y divide-slate-100">
                         @foreach($records as $record)
-                            <tr class="hover:bg-zinc-50/70">
+                            <tr class="hover:bg-emerald-50/30 transition-colors">
                                 @foreach($config['columns'] as $col)
                                     @php
                                         $val = data_get($record, $col['key']);
@@ -121,13 +126,13 @@
 
     {{-- shadcn Dialog Modal for Create / Edit --}}
     @if($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/50 overflow-y-auto">
-            <div class="shadcn-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white shadow-xl">
-                <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
-                    <h3 class="text-base font-semibold text-zinc-900">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs overflow-y-auto">
+            <div class="shadcn-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white shadow-2xl">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h3 class="text-base font-bold text-slate-900">
                         {{ $editingId ? 'Edit ' . $config['singular'] : 'Tambah ' . $config['singular'] }}
                     </h3>
-                    <button type="button" wire:click="$set('showModal', false)" class="text-zinc-400 hover:text-zinc-900 text-xl leading-none">&times;</button>
+                    <button type="button" wire:click="$set('showModal', false)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 text-lg leading-none transition">&times;</button>
                 </div>
 
                 <form wire:submit="save" class="flex-1 overflow-y-auto p-6">

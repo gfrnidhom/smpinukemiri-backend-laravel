@@ -5,14 +5,17 @@ namespace App\Livewire\Attendance;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Services\AttendanceAnalyticsService;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.attendance')]
 #[Title('Detail Siswa')]
 class StudentDetail extends Component
 {
+    use WithPagination;
     public Student $student;
     public int $selectedYear;
     public string $selectedRange = 'year';
@@ -28,6 +31,8 @@ class StudentDetail extends Component
 
     public function regenerateQr(): void
     {
+        Gate::authorize('manage-id-cards');
+
         $this->student->qr_token = Student::generateQrToken($this->student->nis);
         $this->student->save();
     }
@@ -41,6 +46,13 @@ class StudentDetail extends Component
         );
     }
 
+    public function updated($property): void
+    {
+        if (in_array($property, ['selectedYear', 'selectedRange', 'filterMonth', 'filterStatus'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function getHistoryProperty()
     {
         return StudentAttendance::query()
@@ -50,8 +62,7 @@ class StudentDetail extends Component
             ->when($this->filterMonth, fn ($q) => $q->whereMonth('attendance_date', $this->filterMonth))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->orderByDesc('attendance_date')
-            ->limit(120)
-            ->get();
+            ->paginate(15);
     }
 
     public function getAvailableYearsProperty(): array
