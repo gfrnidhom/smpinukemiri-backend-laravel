@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SchoolHoliday;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use Carbon\Carbon;
@@ -59,6 +60,11 @@ class AttendanceAnalyticsService
             ];
         }
 
+        $holidays = SchoolHoliday::mapForYear((int) $startDate->year);
+        if ($endDate->year !== $startDate->year) {
+            $holidays += SchoolHoliday::mapForYear((int) $endDate->year);
+        }
+
         $gridStart = $startDate->copy()->startOfWeek(Carbon::MONDAY);
         $gridEnd = $endDate->copy()->endOfWeek(Carbon::SUNDAY);
 
@@ -89,17 +95,20 @@ class AttendanceAnalyticsService
                     }
 
                     $rec = $recordsByDate[$dateKey] ?? null;
+                    $holidayName = $holidays[$dateKey] ?? null;
 
                     $weekColumn[] = [
                         'date' => $dateKey,
                         'day' => $cursor->day,
                         'formatted_date' => $cursor->translatedFormat('l, d M Y'),
                         'status' => $rec['status'] ?? null,
-                        'status_label' => $rec['status_label'] ?? ($cursor->isWeekend() ? 'Akhir Pekan' : 'Belum Diabsen'),
+                        'status_label' => $rec['status_label'] ?? ($holidayName ? "Libur: {$holidayName}" : ($cursor->isWeekend() ? 'Akhir Pekan' : 'Belum Diabsen')),
                         'check_in_time' => $rec['check_in_time'] ?? null,
                         'check_out_time' => $rec['check_out_time'] ?? null,
-                        'note' => $rec['note'] ?? null,
+                        'note' => $rec['note'] ?? $holidayName,
                         'is_weekend' => $cursor->isWeekend(),
+                        'is_holiday' => $holidayName !== null,
+                        'holiday_name' => $holidayName,
                         'is_today' => $cursor->isSameDay($today),
                         'is_future' => $cursor->gt($today),
                     ];
@@ -183,22 +192,43 @@ class AttendanceAnalyticsService
      *     summary: array<string, int|float>
      * }
      */
-    public function buildPeriodReport(?int $classId, string $startDate, string $endDate, ?string $statusFilter = null): array
+    public function buildPeriodReport(?int $classId, string $startDate, string $endDate, ?string $statusFilter = null, ?int $academicYearId = null): array
     {
         $start = Carbon::parse($startDate)->startOfDay();
         $end = Carbon::parse($endDate)->endOfDay();
 
+        $historicalStudentIds = $classId
+            ? StudentAttendance::query()
+                ->where('class_id', $classId)
+                ->whereBetween('attendance_date', [$start->toDateString(), $end->toDateString()])
+                ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+                ->distinct()
+                ->pluck('student_id')
+                ->all()
+            : [];
+
         $students = Student::query()
-            ->with('classes')
-            ->when($classId, fn ($q) => $q->where('class_id', $classId))
+            ->select(['id', 'first_name', 'last_name', 'nis', 'class_id', 'status'])
+            ->with('classes:id,name')
+            ->when($classId, function ($q) use ($classId, $historicalStudentIds) {
+                $q->where(function ($inner) use ($classId, $historicalStudentIds) {
+                    $inner->where('class_id', $classId);
+                    if (! empty($historicalStudentIds)) {
+                        $inner->orWhereIn('id', $historicalStudentIds);
+                    }
+                });
+            })
             ->orderBy('class_id')
             ->orderBy('first_name')
             ->orderBy('last_name')
             ->get();
 
         $attendances = StudentAttendance::query()
+            ->select(['id', 'student_id', 'class_id', 'attendance_date', 'status', 'check_in_time', 'note'])
             ->whereIn('student_id', $students->pluck('id'))
+            ->when($classId, fn ($q) => $q->where('class_id', $classId))
             ->whereBetween('attendance_date', [$start->toDateString(), $end->toDateString()])
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
             ->when($statusFilter, fn ($q) => $q->where('status', $statusFilter))
             ->get()
             ->groupBy('student_id');

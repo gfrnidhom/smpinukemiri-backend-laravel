@@ -91,7 +91,7 @@
                                 <div class="ed-info-tile">
                                     <span class="ed-info-label"><i class="far fa-calendar-alt text-success me-1"></i> Tempat, Tanggal Lahir</span>
                                     <span class="ed-info-value">
-                                        {{ $registrationStudent->birthplace }}, {{ \Carbon\Carbon::parse($registrationStudent->birthdate)->format('d M Y') }}
+                                        {{ $registrationStudent->birthplace }}, {{ \Carbon\Carbon::parse($registrationStudent->birthdate)->locale('id')->translatedFormat('d F Y') }}
                                     </span>
                                 </div>
                             </div>

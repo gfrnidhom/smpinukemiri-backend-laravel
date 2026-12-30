@@ -21,7 +21,7 @@ class StudentDetail extends Component
 
     public function mount(Student $student): void
     {
-        $this->student = $student->load('classes');
+        $this->student = $student->load(['classes', 'classHistories.schoolClass', 'classHistories.academicYear']);
         $this->student->ensureQrToken();
         $this->selectedYear = (int) now()->year;
     }

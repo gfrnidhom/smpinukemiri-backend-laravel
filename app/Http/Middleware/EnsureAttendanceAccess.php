@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAttendanceAccess
@@ -15,16 +16,14 @@ class EnsureAttendanceAccess
             return redirect()->route('attendance.login');
         }
 
-        $user = Auth::user();
+        if (! Gate::allows('access-attendance-portal')) {
+            if (Auth::user()->isTeacher() || Auth::user()->isHomeroom()) {
+                Auth::logout();
 
-        if (! in_array($user->role, ['admin', 'teacher'], true)) {
+                return redirect()->route('attendance.login');
+            }
+
             abort(403, 'Anda tidak memiliki akses ke Portal Absensi Siswa.');
-        }
-
-        if ($user->role === 'teacher' && $user->teacher && $user->teacher->status !== 'active') {
-            Auth::logout();
-
-            return redirect()->route('attendance.login');
         }
 
         return $next($request);

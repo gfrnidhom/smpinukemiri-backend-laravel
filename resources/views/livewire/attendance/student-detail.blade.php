@@ -30,7 +30,7 @@
     <div class="shadcn-card p-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-zinc-100">
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-blue-500/20 shrink-0">
+                <div class="w-14 h-14 rounded-xl bg-emerald-50 text-[#046c38] border border-emerald-200/80 flex items-center justify-center text-lg font-bold shrink-0">
                     {{ strtoupper(substr($student->first_name, 0, 1) . substr((string) $student->last_name, 0, 1)) }}
                 </div>
                 <div>
@@ -81,14 +81,12 @@
                 <p class="font-medium text-zinc-900 mt-0.5">{{ $student->email ?: '-' }}</p>
             </div>
             <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
-                <div class="p-1.5 rounded-lg bg-white border border-slate-200 shrink-0" wire:key="detail-qr-{{ $student->qr_token }}">
-                    <canvas
-                        x-data
-                        x-init="renderStudentDetailQr($el, '{{ $student->qr_token }}')"
-                        width="64"
-                        height="64"
-                        class="block"
-                    ></canvas>
+                <div class="p-1 rounded-lg bg-white border border-slate-200 shrink-0" wire:key="detail-qr-{{ $student->qr_token }}">
+                    <img
+                        src="{{ $student->qr_code_svg_data_uri }}"
+                        alt="QR Code {{ $student->full_name }}"
+                        class="w-16 h-16 block object-contain"
+                    />
                 </div>
                 <div class="min-w-0">
                     <p class="text-[11px] font-semibold text-slate-800">QR ID Card</p>
@@ -102,61 +100,62 @@
             @if($student->address)
                 <div class="sm:col-span-2 lg:col-span-5">
                     <p class="text-xs text-zinc-400">Alamat</p>
-                    <div class="text-sm text-zinc-700 mt-0.5">{!! $student->address !!}</div>
+                    <p class="text-sm text-zinc-700 mt-0.5">{{ strip_tags($student->address) }}</p>
                 </div>
             @endif
         </div>
+
+        @if($student->classHistories->isNotEmpty())
+            <div class="mt-5 pt-4 border-t border-slate-100">
+                <p class="text-xs font-semibold text-slate-500 mb-2">Riwayat Kelas &amp; Kenaikan</p>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($student->classHistories as $hist)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700">
+                            <strong>{{ $hist->schoolClass?->name ?? '-' }}</strong>
+                            @if($hist->academicYear)
+                                <span class="text-slate-400">&bull; {{ $hist->academicYear->label }}</span>
+                            @endif
+                            <span class="text-[10px] font-semibold {{ $hist->status === 'active' ? 'text-emerald-600' : 'text-blue-600' }}">
+                                ({{ $hist->status_label }})
+                            </span>
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </div>
 
-    @once
-        <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-        <script>
-            function renderStudentDetailQr(canvas, text) {
-                const draw = () => {
-                    if (typeof QRCode !== 'undefined' && canvas) {
-                        QRCode.toCanvas(canvas, text, { width: 64, margin: 1 });
-                    } else {
-                        setTimeout(draw, 120);
-                    }
-                };
-                draw();
-            }
-        </script>
-    @endonce
-
-    {{-- 7 Attendance Stat Cards --}}
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-        <div class="shadcn-card p-4">
-            <p class="text-xs text-zinc-500">Kehadiran</p>
-            <p class="text-2xl font-bold mt-1 {{ $stats['percentage'] >= 85 ? 'text-emerald-600' : ($stats['percentage'] >= 70 ? 'text-amber-600' : 'text-rose-600') }}">
-                {{ $stats['percentage'] }}%
-            </p>
-            <p class="text-[11px] text-zinc-400">{{ $stats['total'] }} hari</p>
+    {{-- Unified Divided Attendance Metric Strip --}}
+    <div class="shadcn-card grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500">Kehadiran</p>
+            <p class="num text-2xl font-semibold mt-1 text-slate-950">{{ $stats['percentage'] }}%</p>
+            <p class="num text-[11px] text-slate-400">{{ $stats['total'] }} hari</p>
         </div>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-            <p class="text-xs text-emerald-700">Hadir</p>
-            <p class="text-2xl font-bold text-emerald-700 mt-1">{{ $stats['hadir'] }}</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hadir</p>
+            <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['hadir'] }}</p>
         </div>
-        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-            <p class="text-xs text-amber-700">Terlambat</p>
-            <p class="text-2xl font-bold text-amber-700 mt-1">{{ $stats['terlambat'] }}</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Terlambat</p>
+            <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['terlambat'] }}</p>
         </div>
-        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-            <p class="text-xs text-blue-700">Izin</p>
-            <p class="text-2xl font-bold text-blue-700 mt-1">{{ $stats['izin'] }}</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Izin</p>
+            <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['izin'] }}</p>
         </div>
-        <div class="rounded-xl border border-violet-200 bg-violet-50/70 p-4">
-            <p class="text-xs text-violet-700">Sakit</p>
-            <p class="text-2xl font-bold text-violet-700 mt-1">{{ $stats['sakit'] }}</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Sakit</p>
+            <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['sakit'] }}</p>
         </div>
-        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-            <p class="text-xs text-rose-700">Alpha</p>
-            <p class="text-2xl font-bold text-rose-700 mt-1">{{ $stats['alpha'] }}</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Alpha</p>
+            <p class="num text-2xl font-semibold {{ $stats['alpha'] > 0 ? 'text-rose-600' : 'text-slate-950' }} mt-1">{{ $stats['alpha'] }}</p>
         </div>
-        <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-4">
-            <p class="text-xs text-orange-700">Streak Hadir</p>
-            <p class="text-2xl font-bold text-orange-700 mt-1">{{ $stats['current_streak'] }}</p>
-            <p class="text-[11px] text-orange-600/80">Maks: {{ $stats['longest_streak'] }} hr</p>
+        <div class="p-4">
+            <p class="text-[11px] text-slate-500">Streak Hadir</p>
+            <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['current_streak'] }}</p>
+            <p class="num text-[11px] text-slate-400">Maks {{ $stats['longest_streak'] }} hr</p>
         </div>
     </div>
 

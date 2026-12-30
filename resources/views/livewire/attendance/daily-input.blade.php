@@ -9,6 +9,12 @@
         <p class="text-sm text-zinc-500">Pilih tanggal dan kelas untuk mencatat kehadiran siswa secara massal.</p>
     </div>
 
+    @if($this->currentHoliday)
+        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <strong>Hari Libur:</strong> {{ $this->currentHoliday }}. Auto-Alpa otomatis dinonaktifkan untuk tanggal ini.
+        </div>
+    @endif
+
     @if($flashMessage)
         <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center justify-between">
             <span>{{ $flashMessage }}</span>
@@ -35,6 +41,12 @@
             <div class="flex flex-wrap gap-2 justify-start md:justify-end">
                 <button type="button" wire:click="markAll('hadir')" class="shadcn-btn-outline">
                     Tandai Semua Hadir
+                </button>
+                <button type="button"
+                        wire:click="finalizeUnrecordedAlpha"
+                        wire:confirm="Tandai semua siswa di kelas ini yang BELUM punya catatan absensi hari ini sebagai Alpa?"
+                        class="shadcn-btn-secondary">
+                    Auto-Alpa Belum Scan
                 </button>
                 <button type="button" wire:click="saveAttendance" class="shadcn-btn-primary" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="saveAttendance">Simpan Absensi</span>

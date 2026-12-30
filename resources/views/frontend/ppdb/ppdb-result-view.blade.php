@@ -65,7 +65,7 @@
                                         </td>
                                         <td>{{ $p->nisn }}</td>
                                         <td class="fw-bold text-dark">{{ $p->full_name }}</td>
-                                        <td>{{ \Carbon\Carbon::parse($p->registration_date)->format('d M Y') }}</td>
+                                        <td>{{ \Carbon\Carbon::parse($p->registration_date)->locale('id')->translatedFormat('d F Y') }}</td>
                                         <td>
                                             @if ($p->registration_status == 'Pending')
                                                 <span class="nu-status-pill nu-status-pending">

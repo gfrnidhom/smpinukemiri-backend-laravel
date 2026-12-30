@@ -17,6 +17,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <button type="button"
+                    wire:click="finalizeTodayAlpha"
+                    wire:confirm="Finalisasi absensi tanggal {{ $attendanceDate }}? Semua siswa aktif yang belum scan akan otomatis ditandai ALPA."
+                    class="shadcn-btn-accent h-9 rounded-full text-xs px-4">
+                Auto-Alpa Belum Scan
+            </button>
             <a href="{{ route('attendance.id-cards') }}" wire:navigate class="shadcn-btn-outline h-9 rounded-full text-xs px-4">
                 Cetak Kartu QR Siswa
             </a>
@@ -25,6 +31,19 @@
             </a>
         </div>
     </div>
+
+    @if($this->currentHoliday)
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <strong>Hari Libur:</strong> {{ $this->currentHoliday }}. Finalisasi Auto-Alpa otomatis dilewati.
+        </div>
+    @endif
+
+    @if($flashMessage)
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center justify-between">
+            <span>{{ $flashMessage }}</span>
+            <button type="button" wire:click="$set('flashMessage', null)" class="font-bold text-emerald-700">&times;</button>
+        </div>
+    @endif
 
     {{-- Quick Today Counters --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -57,11 +76,11 @@
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mode Absensi</label>
                         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
                             <button type="button" wire:click="$set('scanMode', 'check_in')"
-                                    class="py-1.5 rounded-lg text-xs font-semibold transition {{ $scanMode === 'check_in' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                                    class="py-1.5 rounded-lg text-xs font-semibold transition {{ $scanMode === 'check_in' ? 'bg-[#046c38] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                                 Absen Masuk
                             </button>
                             <button type="button" wire:click="$set('scanMode', 'check_out')"
-                                    class="py-1.5 rounded-lg text-xs font-semibold transition {{ $scanMode === 'check_out' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                                    class="py-1.5 rounded-lg text-xs font-semibold transition {{ $scanMode === 'check_out' ? 'bg-[#046c38] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                                 Absen Pulang
                             </button>
                         </div>

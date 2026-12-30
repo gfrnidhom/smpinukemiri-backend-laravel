@@ -1,10 +1,40 @@
 <div class="space-y-6">
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
             aside, header, .no-print { display: none !important; }
-            body, main { background: #ffffff !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-            .id-card-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 14px !important; }
-            .id-card-item { break-inside: avoid !important; page-break-inside: avoid !important; box-shadow: none !important; }
+            html, body, main {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .id-card-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 14px !important;
+            }
+            .id-card-item {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 16px !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+            }
+            .id-card-header {
+                background: linear-gradient(90deg, #046c38 0%, #059669 100%) !important;
+                color: #ffffff !important;
+            }
         }
     </style>
 
@@ -62,18 +92,18 @@
             @foreach($students as $student)
                 <div wire:key="id-card-{{ $student->id }}-{{ $student->qr_token }}"
                      class="id-card-item rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col justify-between">
-                    {{-- Top School Header --}}
-                    <div class="px-5 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between">
+                    {{-- Top School Header (Soft Green + Soft Gold Accent) --}}
+                    <div class="id-card-header px-5 py-3.5 bg-gradient-to-r from-[#046c38] to-emerald-600 text-white flex items-center justify-between border-b-2 border-amber-300">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center font-bold text-xs">
+                            <div class="w-7 h-7 rounded-lg bg-white/20 text-amber-200 flex items-center justify-center font-bold text-xs">
                                 SN
                             </div>
                             <div class="leading-tight">
                                 <p class="text-[11px] font-bold tracking-wide uppercase">SMP Islam Nurul Ulum Kemiri</p>
-                                <p class="text-[10px] text-blue-100">Kartu Pelajar & Absensi Digital</p>
+                                <p class="text-[10px] text-emerald-100">Kartu Pelajar &amp; Absensi Digital</p>
                             </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-semibold">
+                        <span class="px-2 py-0.5 rounded-md bg-amber-300/25 text-amber-100 border border-amber-200/30 text-[10px] font-semibold">
                             {{ $student->classes?->name ?? '-' }}
                         </span>
                     </div>
@@ -82,7 +112,7 @@
                     <div class="p-5 flex items-center justify-between gap-4">
                         <div class="min-w-0 flex-1 space-y-2">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#046c38] border border-emerald-100 flex items-center justify-center font-bold text-sm shrink-0">
                                     {{ strtoupper(substr($student->first_name, 0, 1) . substr((string) $student->last_name, 0, 1)) }}
                                 </div>
                                 <div class="min-w-0">
@@ -97,16 +127,14 @@
                             </div>
                         </div>
 
-                        {{-- QR Code Canvas --}}
+                        {{-- Server-side Vector SVG QR Code --}}
                         <div class="shrink-0 text-center">
-                            <div class="p-2 rounded-xl border border-slate-200 bg-white inline-block">
-                                <canvas
-                                    x-data
-                                    x-init="renderQrCanvas($el, '{{ $student->qr_token }}', 96)"
-                                    width="96"
-                                    height="96"
-                                    class="block"
-                                ></canvas>
+                            <div class="p-1.5 rounded-xl border border-slate-200 bg-white inline-block">
+                                <img
+                                    src="{{ $student->qr_code_svg_data_uri }}"
+                                    alt="QR Code {{ $student->full_name }}"
+                                    class="w-24 h-24 block object-contain"
+                                />
                             </div>
                             <p class="text-[9px] font-mono text-slate-400 mt-1 tracking-tight">{{ $student->qr_token }}</p>
                         </div>
@@ -114,7 +142,7 @@
 
                     {{-- Footer Actions (hidden when printing) --}}
                     <div class="no-print px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <a href="{{ route('attendance.students.show', $student) }}" wire:navigate class="font-medium text-blue-600 hover:underline">
+                        <a href="{{ route('attendance.students.show', $student) }}" wire:navigate class="font-medium text-[#046c38] hover:underline">
                             Detail Siswa
                         </a>
                         <button type="button"
@@ -135,23 +163,3 @@
         @endif
     @endif
 </div>
-
-@once
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-    <script>
-        function renderQrCanvas(canvas, text, size = 96) {
-            const draw = () => {
-                if (typeof QRCode !== 'undefined' && canvas) {
-                    QRCode.toCanvas(canvas, text, {
-                        width: size,
-                        margin: 1,
-                        color: { dark: '#0f172a', light: '#ffffff' }
-                    });
-                } else {
-                    setTimeout(draw, 120);
-                }
-            };
-            draw();
-        }
-    </script>
-@endonce

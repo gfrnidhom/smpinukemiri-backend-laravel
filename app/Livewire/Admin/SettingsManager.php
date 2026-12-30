@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin;
 
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Outerweb\Settings\Models\Setting;
@@ -12,6 +14,7 @@ class SettingsManager extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public string $section = 'general';
     public array $values = [];
     public array $uploads = [];
@@ -63,12 +66,24 @@ class SettingsManager extends Component
                     ['key' => 'video_youtube2', 'label' => 'Video YouTube 2', 'type' => 'text'],
                 ],
             ],
+            'attendance' => [
+                'title' => 'Pengaturan Absensi & Notifikasi WhatsApp',
+                'fields' => [
+                    ['key' => 'attendance_check_in_time', 'label' => 'Jam Masuk Sekolah', 'type' => 'time', 'default' => '07:00'],
+                    ['key' => 'attendance_check_out_time', 'label' => 'Jam Pulang Sekolah', 'type' => 'time', 'default' => '14:00'],
+                    ['key' => 'attendance_late_tolerance_minutes', 'label' => 'Toleransi Terlambat (Menit)', 'type' => 'number', 'min' => 0, 'max' => 120, 'default' => '15'],
+                    ['key' => 'attendance_wa_enabled', 'label' => 'Aktifkan Notifikasi WhatsApp Orang Tua', 'type' => 'select', 'default' => '0', 'options' => ['0' => 'Tidak Aktif', '1' => 'Aktif']],
+                    ['key' => 'attendance_wa_endpoint', 'label' => 'URL API Gateway WhatsApp (mis. https://api.fonnte.com/send)', 'type' => 'text', 'full' => true],
+                    ['key' => 'attendance_wa_token', 'label' => 'API Token / Secret Key Gateway WhatsApp', 'type' => 'text', 'full' => true],
+                    ['key' => 'attendance_wa_template', 'label' => 'Template Pesan WA (Placeholder: {nama}, {nis}, {kelas}, {status}, {tanggal}, {jam})', 'type' => 'textarea', 'full' => true],
+                ],
+            ],
         ];
     }
 
     public function mount(string $section = 'general'): void
     {
-        abort_unless(auth()->user()?->role === 'admin', 403);
+        Gate::authorize('manage-settings');
         abort_unless(isset(self::sections()[$section]), 404);
 
         $this->section = $section;
@@ -80,12 +95,14 @@ class SettingsManager extends Component
         $config = self::sections()[$this->section];
         foreach ($config['fields'] as $field) {
             $key = $field['key'];
-            $this->values[$key] = Setting::get($key) ?? '';
+            $stored = Setting::get($key);
+            $this->values[$key] = ($stored !== null && $stored !== '') ? $stored : ($field['default'] ?? '');
         }
     }
 
     public function save(): void
     {
+        Gate::authorize('manage-settings');
         $config = self::sections()[$this->section];
 
         foreach ($config['fields'] as $field) {

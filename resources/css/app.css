@@ -4,62 +4,74 @@
 
 @layer base {
     :root {
-        --background: 220 20% 97%;
-        --foreground: 222 47% 11%;
+        --background: 150 18% 98%;
+        --foreground: 215 35% 11%;
         --card: 0 0% 100%;
-        --border: 214 32% 91%;
-        --primary: 221 83% 53%;
-        --radius: 1rem;
+        --border: 150 12% 89%;
+        --primary: 150 93% 22%;
+        --accent: 43 96% 56%;
     }
 
     body {
-        @apply bg-[#F7F8FA] text-slate-900 antialiased selection:bg-blue-600 selection:text-white;
+        @apply bg-[#F7FAF8] text-slate-900 antialiased selection:bg-[#046c38] selection:text-white;
         font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 }
 
 @layer components {
     .shadcn-card {
-        @apply rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.03)];
+        @apply rounded-xl border border-slate-200/80 bg-white text-slate-900 shadow-[0_1px_2px_rgba(4,108,56,0.03)];
     }
 
     .shadcn-input {
-        @apply flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm transition-all placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply flex h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#046c38] focus:outline-none focus:ring-2 focus:ring-[#046c38]/15 disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     .shadcn-select {
-        @apply flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm transition-all focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply flex h-9 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-900 transition-colors focus:border-[#046c38] focus:outline-none focus:ring-2 focus:ring-[#046c38]/15 disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     .shadcn-btn {
-        @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2;
+        @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#046c38]/25 disabled:pointer-events-none disabled:opacity-50 h-9 px-3.5;
     }
 
     .shadcn-btn-primary {
-        @apply shadcn-btn bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700 active:scale-[0.99];
+        @apply shadcn-btn bg-[#046c38] text-white hover:bg-[#03542b] active:bg-[#024422];
+    }
+
+    .shadcn-btn-accent {
+        @apply shadcn-btn bg-[#046c38] text-white hover:bg-[#03542b] active:bg-[#024422];
+    }
+
+    .shadcn-btn-gold {
+        @apply shadcn-btn bg-amber-100 text-amber-900 border border-amber-200/80 hover:bg-amber-200/80;
     }
 
     .shadcn-btn-pill {
-        @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all h-9 px-4 bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700;
+        @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-medium transition-colors h-9 px-3.5 bg-[#046c38] text-white hover:bg-[#03542b];
     }
 
     .shadcn-btn-outline {
-        @apply shadcn-btn border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300;
+        @apply shadcn-btn border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50/50 hover:text-[#046c38] hover:border-emerald-200;
     }
 
     .shadcn-btn-secondary {
-        @apply shadcn-btn bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900;
+        @apply shadcn-btn bg-amber-50 text-amber-900 hover:bg-amber-100/80;
     }
 
     .shadcn-btn-success {
-        @apply shadcn-btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+        @apply shadcn-btn bg-[#046c38] text-white hover:bg-[#03542b];
     }
 
     .shadcn-btn-danger {
-        @apply shadcn-btn bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+        @apply shadcn-btn bg-rose-600 text-white hover:bg-rose-700;
     }
 
     .shadcn-badge {
-        @apply inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium transition-colors;
+        @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors;
+    }
+
+    .num {
+        font-variant-numeric: tabular-nums;
     }
 }

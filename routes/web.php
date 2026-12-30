@@ -5,6 +5,7 @@ use App\Http\Controllers\Frontend\AboutController;
 use App\Http\Middleware\EnsureAttendanceAccess;
 use App\Livewire\Admin\ResourceManager as AdminResourceManager;
 use App\Livewire\Admin\SettingsManager as AdminSettingsManager;
+use App\Livewire\Attendance\ClassPromotion as AttendanceClassPromotion;
 use App\Livewire\Attendance\Dashboard as AttendanceDashboard;
 use App\Livewire\Attendance\DailyInput as AttendanceDailyInput;
 use App\Livewire\Attendance\Login as AttendanceLogin;
@@ -33,9 +34,9 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
-Route::post('/postLogin', [AuthController::class, 'postLogin'])->name('loginPost');
-Route::post('/postRegister', [AuthController::class, 'postRegister'])->name('registrationPost');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/postLogin', [AuthController::class, 'postLogin'])->middleware('throttle:10,1')->name('loginPost');
+Route::post('/postRegister', [AuthController::class, 'postRegister'])->middleware('throttle:5,1')->name('registrationPost');
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/about-us', [AboutController::class, 'index'])->name('about-us');
 Route::get('/vision-mission', [AboutController::class, 'visionandmission'])->name('visionMission');
@@ -53,11 +54,11 @@ Route::get('/events/{slug}', [EventController::class, 'show'])->name('events-det
 
 Route::get('/blogs', [BlogController::class, 'index'])->name('blogs');
 Route::get('/blogs/{slug}', [BlogController::class, 'show'])->name('blogs-detail');
-Route::post('/blogs/{slug}/sendComment', [BlogController::class, 'sendComment'])->name('sendComment');
+Route::post('/blogs/{slug}/sendComment', [BlogController::class, 'sendComment'])->middleware('throttle:6,1')->name('sendComment');
 Route::get('/headmaster/{name?}', [TeacherController::class, 'headmaster'])->name('headmaster');
 
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact-us');
-Route::post('/contact-us/sendMessage', [ContactController::class, 'store'])->name('contact-us.sendMessage');
+Route::post('/contact-us/sendMessage', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact-us.sendMessage');
 
 Route::middleware('auth')->group(function () {
     Route::get('/ppdb/registration/{id}', [PPDBController::class, 'create'])->name('ppdb.registration');
@@ -96,6 +97,7 @@ Route::prefix('absensi')->name('attendance.')->group(function () {
         Route::get('/siswa', AttendanceStudentIndex::class)->name('students');
         Route::get('/siswa/{student}', AttendanceStudentDetail::class)->name('students.show');
         Route::get('/kartu-qr', AttendanceStudentIdCards::class)->name('id-cards');
+        Route::get('/kenaikan-kelas', AttendanceClassPromotion::class)->name('promotion');
         Route::get('/laporan', AttendanceReport::class)->name('report');
 
         Route::get('/laporan/pdf', [AttendanceReportController::class, 'reportPdf'])->name('report-pdf');

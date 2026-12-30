@@ -19,114 +19,23 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/fontawesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}?v={{ time() }}">
-
-    <style>
-        body.ed-auth-body {
-            min-height: 100svh;
-            background: #eef3f8;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 28px 16px;
-            position: relative;
-            overflow-x: clip;
-        }
-        .ed-auth-card {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 1040px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%);
-            backdrop-filter: blur(36px) saturate(200%);
-            -webkit-backdrop-filter: blur(36px) saturate(200%);
-            border-radius: 32px;
-            border: 1px solid rgba(255, 255, 255, 0.88);
-            box-shadow:
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-                0 32px 72px -18px rgba(15, 23, 42, 0.18),
-                0 6px 20px -4px rgba(15, 23, 42, 0.06);
-            overflow: hidden;
-        }
-        .ed-auth-left {
-            position: relative;
-            background: linear-gradient(145deg, rgba(3, 44, 24, 0.90) 0%, rgba(4, 86, 46, 0.84) 55%, rgba(6, 76, 56, 0.92) 100%);
-            color: #ffffff;
-            padding: 48px 42px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        .ed-auth-left::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 86% 14%, rgba(251, 191, 36, 0.34) 0%, transparent 48%),
-                radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.30) 0%, transparent 50%),
-                linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, transparent 48%);
-            pointer-events: none;
-        }
-        .ed-auth-left > * {
-            position: relative;
-            z-index: 2;
-        }
-        .ed-auth-glass-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.4rem 0.95rem;
-            border-radius: 9999px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.30);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
-            color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-        .ed-auth-right {
-            padding: 44px;
-        }
-        @media (max-width: 767.98px) {
-            body.ed-auth-body {
-                padding: 20px 18px;
-            }
-            .ed-auth-card {
-                border-radius: 24px;
-            }
-            .ed-auth-right {
-                padding: 28px 22px;
-            }
-        }
-    </style>
 </head>
 
 <body class="ed-auth-body">
-    <div class="ag-ambient-bg" aria-hidden="true">
-        <span class="ag-orb ag-orb-1"></span>
-        <span class="ag-orb ag-orb-2"></span>
-        <span class="ag-orb ag-orb-3"></span>
-        <span class="ag-orb ag-orb-4"></span>
-    </div>
-
     @include('sweetalert::alert')
 
     <div class="ed-auth-card">
         <div class="row g-0">
-            <!-- Left Smoked Emerald Liquid Glass Panel -->
+            <!-- Left Institutional Panel -->
             <div class="col-lg-5 d-none d-lg-flex ed-auth-left">
                 <div>
                     <a href="{{ route('home-dashboard') }}" class="d-inline-block">
-                        <img src="{{ $settings['second_logo'] }}" alt="{{ $settings['site_name'] }}" style="max-height: 50px; width: auto;">
+                        <img src="{{ $settings['second_logo'] }}" alt="{{ $settings['site_name'] }}" style="max-height: 46px; width: auto;">
                     </a>
                 </div>
 
                 <div class="my-auto py-4">
-                    <span class="ed-auth-glass-pill mb-3">
-                        <i class="fas fa-user-plus text-warning"></i> Registrasi PPDB
-                    </span>
+                    <span class="ed-auth-eyebrow">Registrasi PPDB Online</span>
                     <h1 class="h3 text-white fw-bold mb-3">
                         Mulai Pendaftaran Online dengan Mudah
                     </h1>

@@ -61,7 +61,7 @@
                             <div class="pe-lg-3">
                                 <div class="nu-post-meta mb-2">
                                     <span><i class="far fa-user"></i> {{ optional($featured->author)->name ?? 'Admin Sekolah' }}</span>
-                                    <span><i class="far fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($featured->created_at)->format('d M Y') }}</span>
+                                    <span><i class="far fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($featured->created_at)->locale('id')->translatedFormat('d F Y') }}</span>
                                 </div>
                                 <h2 class="h3 fw-bold mb-3">
                                     <a href="{{ route('blogs-detail', $featured->slug) }}" class="text-dark text-decoration-none">
@@ -88,15 +88,11 @@
                                     <a href="{{ route('blogs-detail', $blog->slug) }}">
                                         <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}">
                                     </a>
-                                    <div class="nu-post-date-badge">
-                                        <span class="day">{{ \Carbon\Carbon::parse($blog->created_at)->format('d') }}</span>
-                                        <span class="month">{{ \Carbon\Carbon::parse($blog->created_at)->format('M') }}</span>
-                                    </div>
                                 </div>
                                 <div class="nu-post-body">
                                     <div class="nu-post-meta">
                                         <span><i class="far fa-user"></i> {{ optional($blog->author)->name ?? 'Admin' }}</span>
-                                        <span><i class="far fa-calendar"></i> {{ \Carbon\Carbon::parse($blog->created_at)->format('d M Y') }}</span>
+                                        <span><i class="far fa-calendar"></i> {{ \Carbon\Carbon::parse($blog->created_at)->locale('id')->translatedFormat('d F Y') }}</span>
                                     </div>
                                     <h3 class="nu-post-title">
                                         <a href="{{ route('blogs-detail', $blog->slug) }}">{{ $blog->title }}</a>

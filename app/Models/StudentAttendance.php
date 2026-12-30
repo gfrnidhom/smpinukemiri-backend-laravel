@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class StudentAttendance extends Model
 {
@@ -17,6 +18,7 @@ class StudentAttendance extends Model
     protected $fillable = [
         'student_id',
         'class_id',
+        'academic_year_id',
         'attendance_date',
         'status',
         'check_in_time',
@@ -24,6 +26,24 @@ class StudentAttendance extends Model
         'note',
         'recorded_by',
     ];
+
+    public const CACHE_VERSION_KEY = 'attendance_stats_cache_version';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::bumpCacheVersion());
+        static::deleted(fn () => self::bumpCacheVersion());
+    }
+
+    public static function cacheVersion(): int
+    {
+        return (int) Cache::get(self::CACHE_VERSION_KEY, 1);
+    }
+
+    public static function bumpCacheVersion(): void
+    {
+        Cache::forever(self::CACHE_VERSION_KEY, self::cacheVersion() + 1);
+    }
 
     protected function casts(): array
     {
@@ -94,6 +114,11 @@ class StudentAttendance extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(Classes::class, 'class_id');
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class, 'academic_year_id');
     }
 
     public function recorder(): BelongsTo

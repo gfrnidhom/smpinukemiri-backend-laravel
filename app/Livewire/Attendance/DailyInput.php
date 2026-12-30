@@ -2,10 +2,15 @@
 
 namespace App\Livewire\Attendance;
 
+use App\Actions\Attendance\FinalizeDailyAlphaAction;
+use App\Jobs\SendAttendanceAlertJob;
+use App\Models\AcademicYear;
 use App\Models\Classes;
+use App\Models\SchoolHoliday;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use Illuminate\Support\Facades\Auth;
+use Outerweb\Settings\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -113,27 +118,68 @@ class DailyInput extends Component
         }
 
         $recorderId = Auth::id();
+        $activeYearId = AcademicYear::active()?->id;
         $saved = 0;
 
         foreach ($this->rows as $row) {
-            StudentAttendance::updateOrCreate(
+            $attendance = StudentAttendance::updateOrCreate(
                 [
                     'student_id' => $row['student_id'],
                     'attendance_date' => $this->attendanceDate,
                 ],
                 [
                     'class_id' => $this->selectedClassId,
+                    'academic_year_id' => $activeYearId,
                     'status' => $row['status'],
                     'check_in_time' => $row['check_in_time'] ?: null,
                     'note' => trim((string) ($row['note'] ?? '')) ?: null,
                     'recorded_by' => $recorderId,
                 ]
             );
+
+            if (in_array($row['status'], [StudentAttendance::STATUS_ALPHA, StudentAttendance::STATUS_TERLAMBAT], true)) {
+                SendAttendanceAlertJob::dispatch($attendance->id);
+            }
+
             $saved++;
         }
 
         $this->loadStudents();
         $this->flashMessage = "Berhasil menyimpan {$saved} data absensi untuk tanggal " . \Carbon\Carbon::parse($this->attendanceDate)->translatedFormat('d M Y') . '.';
+    }
+
+    public function finalizeUnrecordedAlpha(): void
+    {
+        if (! $this->selectedClassId) {
+            return;
+        }
+
+        $result = app(FinalizeDailyAlphaAction::class)->execute(
+            date: $this->attendanceDate,
+            classId: $this->selectedClassId,
+            recordedBy: Auth::id(),
+        );
+
+        if ($result['skipped_holiday']) {
+            $this->flashMessage = "Dilewati: Tanggal ini adalah hari libur ({$result['holiday_name']}).";
+
+            return;
+        }
+
+        $this->loadStudents();
+        $this->flashMessage = $result['marked'] > 0
+            ? "Auto-Alpa selesai: {$result['marked']} siswa yang belum tercatat otomatis ditandai Alpa."
+            : 'Semua siswa di kelas ini sudah memiliki catatan absensi hari ini.';
+    }
+
+    public function getCurrentHolidayProperty(): ?string
+    {
+        $carbon = \Carbon\Carbon::parse($this->attendanceDate);
+        if ($carbon->isSunday()) {
+            return 'Hari Minggu (Libur Pekanan)';
+        }
+
+        return SchoolHoliday::findByDate($this->attendanceDate)?->name;
     }
 
     public function getClassesListProperty()

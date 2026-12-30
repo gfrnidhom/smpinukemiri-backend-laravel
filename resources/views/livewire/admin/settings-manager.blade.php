@@ -5,7 +5,7 @@
             <h2 class="text-xl font-semibold tracking-tight text-zinc-900">{{ $config['title'] }}</h2>
         </div>
         <div class="inline-flex h-9 items-center rounded-md bg-zinc-100 p-1 text-xs">
-            @foreach(['general' => 'Umum', 'about' => 'Tentang Kami', 'contact' => 'Kontak Kami'] as $secKey => $secLabel)
+            @foreach(['general' => 'Umum', 'about' => 'Tentang Kami', 'contact' => 'Kontak Kami', 'attendance' => 'Absensi & WA'] as $secKey => $secLabel)
                 <a href="{{ route('admin.settings', ['section' => $secKey]) }}" wire:navigate
                    class="px-3 py-1 rounded font-medium transition {{ $section === $secKey ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900' }}">
                     {{ $secLabel }}
@@ -45,7 +45,11 @@
                             <img src="{{ asset('storage/' . $values[$key]) }}" alt="" class="mt-2 h-16 rounded-md border border-zinc-200 object-cover">
                         @endif
                     @else
-                        <input type="{{ $type }}" wire:model="values.{{ $key }}" class="shadcn-input" />
+                        <input type="{{ $type }}"
+                               wire:model="values.{{ $key }}"
+                               @if(isset($field['min'])) min="{{ $field['min'] }}" @endif
+                               @if(isset($field['max'])) max="{{ $field['max'] }}" @endif
+                               class="shadcn-input" />
                     @endif
                 </div>
             @endforeach

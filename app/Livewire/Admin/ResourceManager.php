@@ -5,9 +5,11 @@ namespace App\Livewire\Admin;
 use App\Models\Teacher;
 use App\Services\TeacherAccountService;
 use App\Support\AdminResourceRegistry;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -18,9 +20,11 @@ class ResourceManager extends Component
     use WithFileUploads;
     use WithPagination;
 
+    #[Locked]
     public string $resource;
     public string $search = '';
     public bool $showModal = false;
+    #[Locked]
     public ?int $editingId = null;
     public array $form = [];
     public array $uploads = [];
@@ -28,7 +32,7 @@ class ResourceManager extends Component
 
     public function mount(string $resource): void
     {
-        abort_unless(auth()->user()?->role === 'admin', 403);
+        Gate::authorize('manage-admin-resources');
         abort_unless(AdminResourceRegistry::get($resource) !== null, 404);
 
         $this->resource = $resource;
@@ -46,6 +50,7 @@ class ResourceManager extends Component
 
     public function openCreate(): void
     {
+        Gate::authorize('manage-admin-resources');
         $this->resetValidation();
         $this->editingId = null;
         $this->uploads = [];
@@ -60,6 +65,7 @@ class ResourceManager extends Component
 
     public function openEdit(int $id): void
     {
+        Gate::authorize('manage-admin-resources');
         $this->resetValidation();
         $this->uploads = [];
         $modelClass = $this->config['model'];
@@ -86,6 +92,7 @@ class ResourceManager extends Component
 
     public function save(): void
     {
+        Gate::authorize('manage-admin-resources');
         $config = $this->config;
         $rules = [];
 
@@ -170,6 +177,7 @@ class ResourceManager extends Component
 
     public function deleteRecord(int $id): void
     {
+        Gate::authorize('manage-admin-resources');
         $modelClass = $this->config['model'];
         $record = $modelClass::find($id);
         if ($record) {
@@ -180,6 +188,7 @@ class ResourceManager extends Component
 
     public function syncTeacherAccount(int $teacherId): void
     {
+        Gate::authorize('manage-admin-resources');
         if ($this->resource !== 'teachers') {
             return;
         }

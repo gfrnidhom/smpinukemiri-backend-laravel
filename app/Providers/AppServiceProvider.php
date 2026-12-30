@@ -5,6 +5,12 @@ namespace App\Providers;
 use App\Models\Category;
 use App\Models\SchoolHeadmaster;
 use App\Models\Setting;
+use App\Models\StudentAttendance;
+use App\Models\User;
+use App\Policies\StudentAttendancePolicy;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +29,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        App::setLocale('id');
+        Carbon::setLocale('id');
+
+        Gate::policy(StudentAttendance::class, StudentAttendancePolicy::class);
+
+        Gate::define('access-attendance-portal', fn (User $user): bool => $user->canAccessAdminPortal());
+        Gate::define('manage-admin-resources', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manage-settings', fn (User $user): bool => $user->isAdmin());
+
         View::composer('*', function ($view) {
 
             $defaultMeta = [

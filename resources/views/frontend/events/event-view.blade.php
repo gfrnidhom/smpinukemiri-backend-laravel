@@ -53,7 +53,7 @@
                                 <div class="nu-post-meta">
                                     <span>
                                         <i class="far fa-calendar-check"></i>
-                                        {{ \Carbon\Carbon::parse($event->start_date ?? $event->created_at)->format('d M Y') }}
+                                        {{ \Carbon\Carbon::parse($event->start_date ?? $event->created_at)->locale('id')->translatedFormat('d F Y') }}
                                     </span>
                                     <span>
                                         <i class="far fa-map-marker-alt"></i>

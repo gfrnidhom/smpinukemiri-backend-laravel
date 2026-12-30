@@ -9,7 +9,7 @@
             <div class="breadcumb-content text-center">
                 <div class="ed-compound-badge mb-3">
                     <span class="ed-badge-tag">Event</span>
-                    <span class="ed-badge-text">{{ \Carbon\Carbon::parse($event->event_date ?? $event->start_date)->format('d M Y') }}</span>
+                    <span class="ed-badge-text">{{ \Carbon\Carbon::parse($event->event_date ?? $event->start_date)->locale('id')->translatedFormat('d F Y') }}</span>
                 </div>
                 <h1 class="breadcumb-title fs-2 mx-auto" style="max-width: 820px;">{{ $event->event_name }}</h1>
                 <ul class="breadcumb-menu">
@@ -34,7 +34,7 @@
                             <div class="col-sm-4">
                                 <div class="ed-info-tile">
                                     <span class="ed-info-label"><i class="far fa-calendar-alt text-success me-1"></i> Tanggal Kegiatan</span>
-                                    <span class="ed-info-value">{{ \Carbon\Carbon::parse($event->event_date ?? $event->start_date)->format('d M Y') }}</span>
+                                    <span class="ed-info-value">{{ \Carbon\Carbon::parse($event->event_date ?? $event->start_date)->locale('id')->translatedFormat('d F Y') }}</span>
                                 </div>
                             </div>
                             <div class="col-sm-4">
@@ -94,7 +94,7 @@
                                                 </a>
                                             </h4>
                                             <span class="small text-muted">
-                                                {{ \Carbon\Carbon::parse($post->event_date ?? $post->start_date)->format('d M Y') }}
+                                                {{ \Carbon\Carbon::parse($post->event_date ?? $post->start_date)->locale('id')->translatedFormat('d F Y') }}
                                             </span>
                                         </div>
                                     </div>

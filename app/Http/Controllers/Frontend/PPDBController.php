@@ -201,8 +201,8 @@ class PPDBController extends Controller
                     $extension = $file->getClientOriginalExtension();
                     $fileName = "{$folderName}_{$translatedName}.{$extension}";
 
-                    // Simpan file ke storage
-                    $path = $file->storeAs($folderPath, $fileName, 'public');
+                    // Simpan file sensitif ke disk private (local), bukan public
+                    $path = $file->storeAs($folderPath, $fileName, 'local');
                     $document->$fileField = $path;
                     $uploaded = true;
                 }
@@ -251,41 +251,95 @@ class PPDBController extends Controller
             'robots' => 'noindex, nofollow',
         ];
 
-        $registrationStudent = RegistrationStudent::where('registration_number', $registration_number)->first();
+        $registrationStudent = RegistrationStudent::where('registration_number', $registration_number)->firstOrFail();
+
+        abort_unless(
+            $registrationStudent->user_id === Auth::id() || Auth::user()->isAdmin(),
+            403,
+            'Anda tidak memiliki akses ke data pendaftaran ini.'
+        );
 
         return view('frontend.ppdb.ppdb-result-detail-view', compact(['title', 'seo', 'registrationStudent']));
     }
+
     public function showResumeRegistration($registration_number)
     {
-        //
-        $title = 'Detail Pendaftaran | SMP Islam Nurul Ulum';
+        $registrationStudent = RegistrationStudent::where('registration_number', $registration_number)->firstOrFail();
 
-        $registrationStudent = RegistrationStudent::where('registration_number', $registration_number)->first(); // Ambil data dari database
-        $headMaster = SchoolHeadmaster::first(); // Ambil data dari database
+        abort_unless(
+            $registrationStudent->user_id === Auth::id() || Auth::user()->isAdmin(),
+            403,
+            'Anda tidak memiliki akses ke dokumen pendaftaran ini.'
+        );
 
+        $headMaster = SchoolHeadmaster::first();
 
-        // Konfigurasi Dompdf
+        // Konfigurasi Dompdf aman (matikan remote SSRF)
         $options = new Options();
-        $options->set('defaultFont', 'Arial');
+        $options->set('defaultFont', 'Helvetica');
         $options->set('isHtml5ParserEnabled', true);
-        $options->set('isRemoteEnabled', true);
+        $options->set('isRemoteEnabled', false);
 
         $dompdf = new Dompdf($options);
-
-        // Load HTML dari view
         $html = view('frontend.export.resume-registration', compact(['registrationStudent', 'headMaster']))->render();
-
-        // Set ukuran kertas A4 dan orientasi portrait
         $dompdf->setPaper('A4', 'portrait');
-
-        // Load HTML ke Dompdf
         $dompdf->loadHtml($html);
-
-        // Render PDF
         $dompdf->render();
 
-        return $dompdf->stream($registrationStudent->full_name . '-Resume-Registration.pdf', ["Attachment" => false]);
-        // return view('frontend.export.resume-registration', compact(['title', 'registrationStudent']));
+        $safeFileName = Str::slug($registrationStudent->full_name ?: 'pendaftar') . '-Resume-Registration.pdf';
+
+        return $dompdf->stream($safeFileName, ['Attachment' => false]);
+    }
+
+    public function downloadStudentFiles($id)
+    {
+        $registrationStudent = RegistrationStudent::findOrFail($id);
+
+        abort_unless(
+            $registrationStudent->user_id === Auth::id() || Auth::user()->isAdmin(),
+            403,
+            'Anda tidak memiliki akses untuk mengunduh berkas ini.'
+        );
+
+        $document = Document::where('registration_student_id', $registrationStudent->id)->first();
+        abort_unless($document !== null, 404, 'Berkas tidak ditemukan.');
+
+        $zipPath = storage_path('app/private/tmp_' . $registrationStudent->id . '_' . Str::random(8) . '.zip');
+        if (! is_dir(dirname($zipPath))) {
+            mkdir(dirname($zipPath), 0755, true);
+        }
+
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal menyiapkan arsip berkas.');
+        }
+
+        $fields = ['pas_foto', 'family_card', 'id_card', 'birth_certificate', 'report_card', 'diploma', 'pip_card'];
+        $added = 0;
+
+        foreach ($fields as $field) {
+            $relative = $document->{$field};
+            if (! $relative) {
+                continue;
+            }
+
+            $disk = Storage::disk('local')->exists($relative) ? 'local' : (Storage::disk('public')->exists($relative) ? 'public' : null);
+            if ($disk) {
+                $zip->addFile(Storage::disk($disk)->path($relative), basename($relative));
+                $added++;
+            }
+        }
+
+        $zip->close();
+
+        if ($added === 0) {
+            @unlink($zipPath);
+            abort(404, 'Tidak ada berkas fisik yang tersedia.');
+        }
+
+        $downloadName = 'berkas-ppdb-' . Str::slug($registrationStudent->full_name ?: (string) $registrationStudent->id) . '.zip';
+
+        return response()->download($zipPath, $downloadName)->deleteFileAfterSend(true);
     }
 
 

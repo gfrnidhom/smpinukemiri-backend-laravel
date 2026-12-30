@@ -4,6 +4,8 @@ namespace App\Livewire\Attendance;
 
 use App\Services\TeacherAccountService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -19,7 +21,7 @@ class Login extends Component
 
     public function mount(): void
     {
-        if (Auth::check() && in_array(Auth::user()->role, ['admin', 'teacher'], true)) {
+        if (Auth::check() && Auth::user()->canAccessAdminPortal()) {
             $this->redirectRoute('attendance.dashboard', navigate: true);
         }
     }
@@ -35,6 +37,15 @@ class Login extends Component
         ]);
 
         $identifier = trim($this->identifier);
+        $throttleKey = 'attendance-login:' . Str::lower($identifier) . '|' . request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            throw ValidationException::withMessages([
+                'identifier' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
         $loggedIn = false;
 
         if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
@@ -60,23 +71,19 @@ class Login extends Component
         }
 
         if (! $loggedIn) {
+            RateLimiter::hit($throttleKey, 60);
             throw ValidationException::withMessages([
                 'identifier' => 'Email/NIP atau password tidak cocok.',
             ]);
         }
 
-        $user = Auth::user();
-        if (! in_array($user->role, ['admin', 'teacher'], true)) {
-            Auth::logout();
-            throw ValidationException::withMessages([
-                'identifier' => 'Akun Anda tidak memiliki akses ke Portal Absensi.',
-            ]);
-        }
+        RateLimiter::clear($throttleKey);
 
-        if ($user->role === 'teacher' && $user->teacher && $user->teacher->status !== 'active') {
+        $user = Auth::user();
+        if (! $user->canAccessAdminPortal()) {
             Auth::logout();
             throw ValidationException::withMessages([
-                'identifier' => 'Status guru tidak aktif.',
+                'identifier' => 'Akun Anda tidak memiliki akses ke Portal Absensi atau status guru tidak aktif.',
             ]);
         }
 

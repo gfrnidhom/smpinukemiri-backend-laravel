@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AcademicYear;
 use App\Models\AdministrationOfficer;
 use App\Models\Author;
 use App\Models\Category;
@@ -18,6 +19,7 @@ use App\Models\Post;
 use App\Models\Program;
 use App\Models\RegistrationStudent;
 use App\Models\SchoolHeadmaster;
+use App\Models\SchoolHoliday;
 use App\Models\Skill;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -53,7 +55,7 @@ class AdminResourceRegistry
                     ['name' => 'date_of_birth', 'label' => 'Tanggal Lahir', 'type' => 'date'],
                     ['name' => 'email', 'label' => 'Email', 'type' => 'email'],
                     ['name' => 'phone', 'label' => 'No. HP/WA', 'type' => 'text'],
-                    ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'default' => 'active', 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif']],
+                    ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'default' => 'active', 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif', 'graduated' => 'Lulus / Alumni']],
                     ['name' => 'address', 'label' => 'Alamat', 'type' => 'textarea', 'full' => true],
                 ],
             ],
@@ -70,6 +72,44 @@ class AdminResourceRegistry
                 'fields' => [
                     ['name' => 'name', 'label' => 'Nama Kelas', 'type' => 'text', 'required' => true],
                     ['name' => 'description', 'label' => 'Deskripsi', 'type' => 'textarea', 'full' => true],
+                ],
+            ],
+            'academic-years' => [
+                'group' => 'Master Data',
+                'label' => 'Tahun Ajaran',
+                'singular' => 'Tahun Ajaran',
+                'model' => AcademicYear::class,
+                'search' => ['name', 'semester'],
+                'columns' => [
+                    ['key' => 'name', 'label' => 'Tahun Ajaran'],
+                    ['key' => 'semester', 'label' => 'Semester', 'badge' => true],
+                    ['key' => 'start_date', 'label' => 'Mulai'],
+                    ['key' => 'end_date', 'label' => 'Selesai'],
+                    ['key' => 'is_active', 'label' => 'Aktif', 'badge' => true],
+                ],
+                'fields' => [
+                    ['name' => 'name', 'label' => 'Tahun Ajaran (mis. 2026/2027)', 'type' => 'text', 'required' => true],
+                    ['name' => 'semester', 'label' => 'Semester', 'type' => 'select', 'required' => true, 'default' => 'Ganjil', 'options' => ['Ganjil' => 'Ganjil', 'Genap' => 'Genap']],
+                    ['name' => 'start_date', 'label' => 'Tanggal Mulai', 'type' => 'date', 'required' => true],
+                    ['name' => 'end_date', 'label' => 'Tanggal Selesai', 'type' => 'date', 'required' => true],
+                    ['name' => 'is_active', 'label' => 'Status Aktif', 'type' => 'select', 'required' => true, 'default' => '1', 'options' => ['1' => 'Aktif', '0' => 'Nonaktif']],
+                ],
+            ],
+            'school-holidays' => [
+                'group' => 'Master Data',
+                'label' => 'Hari Libur Sekolah',
+                'singular' => 'Hari Libur',
+                'model' => SchoolHoliday::class,
+                'search' => ['name', 'type'],
+                'columns' => [
+                    ['key' => 'date', 'label' => 'Tanggal'],
+                    ['key' => 'name', 'label' => 'Nama Hari Libur'],
+                    ['key' => 'type', 'label' => 'Kategori', 'badge' => true],
+                ],
+                'fields' => [
+                    ['name' => 'date', 'label' => 'Tanggal Libur', 'type' => 'date', 'required' => true],
+                    ['name' => 'name', 'label' => 'Nama Hari Libur (mis. Hari Kemerdekaan RI)', 'type' => 'text', 'required' => true],
+                    ['name' => 'type', 'label' => 'Kategori Libur', 'type' => 'select', 'required' => true, 'default' => 'national', 'options' => ['national' => 'Libur Nasional', 'school' => 'Libur Sekolah', 'semester' => 'Libur Semester']],
                 ],
             ],
             'programs' => [
@@ -504,7 +544,7 @@ class AdminResourceRegistry
                     ['name' => 'name', 'label' => 'Nama Lengkap', 'type' => 'text', 'required' => true],
                     ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true],
                     ['name' => 'password', 'label' => 'Password (kosongkan jika tidak ubah)', 'type' => 'password'],
-                    ['name' => 'role', 'label' => 'Role Akses', 'type' => 'select', 'required' => true, 'default' => 'users', 'options' => ['admin' => 'Administrator', 'teacher' => 'Guru', 'users' => 'Users']],
+                    ['name' => 'role', 'label' => 'Role Akses', 'type' => 'select', 'required' => true, 'default' => 'users', 'options' => User::roleOptions()],
                 ],
             ],
         ];

@@ -119,7 +119,7 @@
                                                     <div class="ed-info-tile py-2 px-3">
                                                         <span class="ed-info-label">Periode Pendaftaran</span>
                                                         <span class="ed-info-value small">
-                                                            {{ \Carbon\Carbon::parse($item->start_date)->format('d M Y') }} – {{ \Carbon\Carbon::parse($item->end_date)->format('d M Y') }}
+                                                            {{ \Carbon\Carbon::parse($item->start_date)->locale('id')->translatedFormat('d F Y') }} – {{ \Carbon\Carbon::parse($item->end_date)->locale('id')->translatedFormat('d F Y') }}
                                                         </span>
                                                     </div>
                                                 </div>

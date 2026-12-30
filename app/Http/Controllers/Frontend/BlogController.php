@@ -60,28 +60,24 @@ class BlogController extends Controller
 
     public function sendComment(Request $request, $slug)
     {
-        //
-
-        $validate = $request->validate([
-            'name' => 'required',
-            'email' => 'required|email',
-            'description' => 'required',
-
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:150',
+            'description' => 'required|string|max:2000',
         ]);
 
-        $blogs = Post::where('slug', $slug)->first();
+        $blogs = Post::where('slug', $slug)->where('status', 'published')->firstOrFail();
 
-        $form = [
+        Comment::create([
             'post_id' => $blogs->id,
-            'name' => $request->name,
-            'email' => $request->email,
-            'description' => $request->description,
-            'status' => 'approved'
+            'name' => strip_tags($validated['name']),
+            'email' => $validated['email'],
+            'description' => strip_tags($validated['description']),
+            'status' => 'pending',
+        ]);
 
-        ];
+        Alert::success('Sukses', 'Komentar berhasil dikirim dan menunggu moderasi.');
 
-        Comment::create($form);
-        Alert::success('Sukses', 'Komentar Berhasil dikirim.!');
         return redirect()->back();
     }
 

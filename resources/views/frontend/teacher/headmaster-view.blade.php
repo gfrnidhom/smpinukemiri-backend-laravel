@@ -44,7 +44,7 @@
                                     <div class="ed-info-tile">
                                         <span class="ed-info-label">Tempat, Tanggal Lahir</span>
                                         <span class="ed-info-value">
-                                            {{ $headmaster->birthplace }}, {{ \Carbon\Carbon::parse($headmaster->birthdate)->format('d M Y') }}
+                                            {{ $headmaster->birthplace }}, {{ \Carbon\Carbon::parse($headmaster->birthdate)->locale('id')->translatedFormat('d F Y') }}
                                         </span>
                                     </div>
                                 </div>

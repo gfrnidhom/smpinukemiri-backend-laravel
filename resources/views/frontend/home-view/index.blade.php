@@ -2,83 +2,65 @@
 
 @section('main-content')
     <!--==============================
-        1. Full-Bleed Cinematic Editorial Hero + Floating Glass Metrics Dock
+        1. Editorial Institutional Split Hero (with Campus Image Gradient Backdrop)
     ==============================-->
-    <section class="ed-cinematic-hero" aria-labelledby="hero-heading">
-        <!-- Full-Bleed Scenic Campus Background (Editable via Filament Settings) -->
+    <section class="ed-split-hero ed-split-hero-gradient" aria-labelledby="hero-heading">
         <img
             src="{{ $settings['hero_bg_image'] ?? asset('frontend/img/hero-campus-apple.jpg') }}"
-            alt="Suasana kampus modern {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}"
-            class="ed-cinematic-hero-bg"
+            alt=""
+            aria-hidden="true"
+            class="ed-split-hero-bg"
         >
-        <div class="ed-cinematic-hero-scrim" aria-hidden="true"></div>
+        <div class="ed-split-hero-scrim" aria-hidden="true"></div>
 
-        <div class="container ed-cinematic-hero-inner">
-            <!-- Left-Aligned Editorial Headline & Actions -->
-            <div class="ed-cinematic-hero-copy">
-                <h1 id="hero-heading" class="ed-cinematic-title">
-                    Memberikan Pendidikan <span class="ed-highlight-amber">Terbaik &amp; Berkarakter</span> Bagi Siswa
-                </h1>
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center">
+                <!-- Clean Editorial Typography, Direct Actions & Stats -->
+                <div class="col-lg-8 col-xl-7">
+                    <p class="ed-hero-eyebrow">
+                        {{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum Kemiri' }}
+                    </p>
 
-                <p class="ed-cinematic-desc">
-                    {{ strip_tags($settings['description_sort']) ?: 'SMP Islam Nurul Ulum Kemiri memadukan keunggulan akademik nasional, pembinaan akhlakul karimah, serta lingkungan belajar modern yang inklusif.' }}
-                </p>
+                    <h1 id="hero-heading" class="ed-hero-title">
+                        Membentuk Generasi Berilmu, Berakhlak, dan Siap Masa Depan.
+                    </h1>
 
-                <div class="d-flex flex-wrap align-items-center gap-3 ed-hero-actions">
-                    <a href="{{ route('ppdb') }}" class="th-btn style3">
-                        Daftar PPDB {{ date('Y') }} <i class="far fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                    <a href="{{ route('profileSchool') }}" class="ed-btn-glass">
-                        Jelajahi Profil Sekolah
-                    </a>
-                    @if(!empty($settings['video_youtube1']))
-                        <a href="{{ $settings['video_youtube1'] }}" class="ed-btn-glass ed-btn-glass-video popup-video" aria-label="Tonton video profil sekolah">
-                            <span class="ed-video-dot" aria-hidden="true"><i class="fas fa-play"></i></span>
-                            <span>Video Profil</span>
+                    <p class="ed-hero-lead">
+                        {{ strip_tags($settings['description_sort']) ?: 'Memadukan kurikulum nasional dan pembinaan akhlakul karimah dalam lingkungan belajar yang tertib, aman, dan ramah bagi setiap siswa.' }}
+                    </p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-5">
+                        <a href="{{ route('ppdb') }}" class="th-btn style3">
+                            Daftar PPDB {{ date('Y') }} <i class="far fa-arrow-right" aria-hidden="true"></i>
                         </a>
-                    @endif
-                </div>
-            </div>
+                        <a href="{{ route('profileSchool') }}" class="ed-btn-glass">
+                            Profil Sekolah
+                        </a>
+                        @if(!empty($settings['video_youtube1']))
+                            <a href="{{ $settings['video_youtube1'] }}" class="ed-btn-glass popup-video" aria-label="Tonton video profil sekolah">
+                                <i class="fas fa-play" aria-hidden="true"></i> Video Profil
+                            </a>
+                        @endif
+                    </div>
 
-            <!-- Floating Apple Liquid Glass 4-Column Metrics Dock -->
-            <div class="ed-bento-metrics ed-cinematic-metrics" role="region" aria-label="Statistik Utama Sekolah">
-                <div class="ed-metric-card">
-                    <div class="ed-metric-icon" aria-hidden="true">
-                        <i class="fal fa-user-graduate"></i>
-                    </div>
-                    <div>
-                        <div class="ed-metric-number"><span class="counter-number">{{ $totalStudents }}</span>+</div>
-                        <p class="ed-metric-label">Siswa Aktif</p>
-                    </div>
-                </div>
-
-                <div class="ed-metric-card">
-                    <div class="ed-metric-icon" aria-hidden="true">
-                        <i class="fal fa-chalkboard-teacher"></i>
-                    </div>
-                    <div>
-                        <div class="ed-metric-number"><span class="counter-number">{{ $totalTeachers }}</span>+</div>
-                        <p class="ed-metric-label">Guru &amp; Staf</p>
-                    </div>
-                </div>
-
-                <div class="ed-metric-card">
-                    <div class="ed-metric-icon" aria-hidden="true">
-                        <i class="fal fa-school"></i>
-                    </div>
-                    <div>
-                        <div class="ed-metric-number"><span class="counter-number">{{ $totalClasses }}</span>+</div>
-                        <p class="ed-metric-label">Ruang Kelas</p>
-                    </div>
-                </div>
-
-                <div class="ed-metric-card">
-                    <div class="ed-metric-icon" aria-hidden="true">
-                        <i class="fal fa-trophy-alt"></i>
-                    </div>
-                    <div>
-                        <div class="ed-metric-number"><span class="counter-number">{{ $totalExtra }}</span>+</div>
-                        <p class="ed-metric-label">Ekstrakurikuler</p>
+                    <!-- Clean Typographic Stats Strip -->
+                    <div class="ed-hero-stats" role="region" aria-label="Statistik Utama Sekolah">
+                        <div class="ed-hero-stat-item">
+                            <span class="ed-hero-stat-num"><span class="counter-number">{{ $totalStudents }}</span>+</span>
+                            <span class="ed-hero-stat-label">Siswa Aktif</span>
+                        </div>
+                        <div class="ed-hero-stat-item">
+                            <span class="ed-hero-stat-num"><span class="counter-number">{{ $totalTeachers }}</span>+</span>
+                            <span class="ed-hero-stat-label">Guru &amp; Staf</span>
+                        </div>
+                        <div class="ed-hero-stat-item">
+                            <span class="ed-hero-stat-num"><span class="counter-number">{{ $totalClasses }}</span></span>
+                            <span class="ed-hero-stat-label">Ruang Kelas</span>
+                        </div>
+                        <div class="ed-hero-stat-item">
+                            <span class="ed-hero-stat-num"><span class="counter-number">{{ $totalExtra }}</span>+</span>
+                            <span class="ed-hero-stat-label">Ekstrakurikuler</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -190,25 +172,25 @@
                         <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
                                 <i class="fas fa-check-circle text-success flex-shrink-0" aria-hidden="true"></i>
-                                <span class="ed-info-value">Pembelajaran Inovatif</span>
+                                <span class="ed-info-value">Kurikulum Nasional &amp; Keislaman</span>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
                                 <i class="fas fa-check-circle text-warning flex-shrink-0" aria-hidden="true"></i>
-                                <span class="ed-info-value">Budaya Kolaboratif</span>
+                                <span class="ed-info-value">Pembinaan Akhlak &amp; Tahfidz</span>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
                                 <i class="fas fa-check-circle text-success flex-shrink-0" aria-hidden="true"></i>
-                                <span class="ed-info-value">Berdampak ke Masyarakat</span>
+                                <span class="ed-info-value">Absensi Digital &amp; Kartu QR</span>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6">
                             <div class="ed-info-tile d-flex align-items-center gap-3">
                                 <i class="fas fa-check-circle text-warning flex-shrink-0" aria-hidden="true"></i>
-                                <span class="ed-info-value">Pengembangan Berkelanjutan</span>
+                                <span class="ed-info-value">PPDB Online Transparan</span>
                             </div>
                         </div>
                     </div>
@@ -257,21 +239,32 @@
 
                 <div class="row g-4">
                     @foreach($teachers->take(4) as $t)
+                        @php
+                            $teacherName = trim($t->first_name . ' ' . $t->last_name);
+                            $teacherInitials = strtoupper(substr((string) $t->first_name, 0, 1) . substr((string) $t->last_name, 0, 1));
+                            $hasPhoto = ! empty($t->image) && is_file(storage_path('app/public/' . $t->image));
+                        @endphp
                         <div class="col-sm-6 col-lg-3">
                             <article class="ed-educator-card">
                                 <div class="ed-educator-thumb">
-                                    <img src="{{ asset('storage/' . $t->image) }}" alt="{{ trim($t->first_name . ' ' . $t->last_name) }}">
+                                    @if($hasPhoto)
+                                        <img src="{{ asset('storage/' . $t->image) }}" alt="{{ $teacherName }}">
+                                    @else
+                                        <div class="ed-educator-fallback" aria-hidden="true">{{ $teacherInitials }}</div>
+                                    @endif
                                 </div>
                                 <div class="ed-educator-body">
                                     <h3 class="ed-educator-name">
-                                        {{ trim($t->first_name . ' ' . $t->last_name) }}{{ !empty($t->title) ? ', ' . $t->title : '' }}
+                                        {{ $teacherName }}{{ !empty($t->title) ? ', ' . $t->title : '' }}
                                     </h3>
                                     <p class="ed-educator-role">
                                         {{ $t->specialization ?: 'Tenaga Pendidik' }}
                                     </p>
-                                    <span class="ed-educator-pill">
-                                        NIP: {{ $t->nip ?: '-' }}
-                                    </span>
+                                    @if(!empty($t->qualification))
+                                        <span class="ed-educator-pill">
+                                            {{ $t->qualification }}
+                                        </span>
+                                    @endif
                                 </div>
                             </article>
                         </div>
@@ -319,9 +312,11 @@
                             @foreach ($testimonials as $item)
                                 <div>
                                     <blockquote class="ed-testimonial-box mb-0">
-                                        <div class="ed-testimonial-avatar">
-                                            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
-                                        </div>
+                                        @if(!empty($item->image) && is_file(storage_path('app/public/' . $item->image)))
+                                            <div class="ed-testimonial-avatar">
+                                                <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
+                                            </div>
+                                        @endif
                                         <p class="ed-testimonial-quote">
                                             "{{ strip_tags($item->content) }}"
                                         </p>
@@ -360,17 +355,13 @@
                         <article class="nu-post-card">
                             <div class="nu-post-thumb">
                                 <a href="{{ route('blogs-detail', $blog->slug) }}" tabindex="-1" aria-hidden="true">
-                                    <img src="{{ asset('storage/' . $blog->image) }}" alt="">
+                                    <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}">
                                 </a>
-                                <div class="nu-post-date-badge" aria-hidden="true">
-                                    <span class="day">{{ \Carbon\Carbon::parse($blog->created_at)->format('d') }}</span>
-                                    <span class="month">{{ \Carbon\Carbon::parse($blog->created_at)->format('M') }}</span>
-                                </div>
                             </div>
                             <div class="nu-post-body">
                                 <div class="nu-post-meta">
                                     <span><i class="far fa-user" aria-hidden="true"></i> {{ optional($blog->author)->name ?? 'Admin' }}</span>
-                                    <span><i class="far fa-calendar" aria-hidden="true"></i> {{ \Carbon\Carbon::parse($blog->created_at)->format('d M Y') }}</span>
+                                    <span><i class="far fa-calendar" aria-hidden="true"></i> {{ \Carbon\Carbon::parse($blog->created_at)->locale('id')->translatedFormat('d F Y') }}</span>
                                 </div>
                                 <h3 class="nu-post-title">
                                     <a href="{{ route('blogs-detail', $blog->slug) }}">{{ $blog->title }}</a>

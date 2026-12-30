@@ -71,7 +71,7 @@
         {{-- Student Profile Strip --}}
         <div class="shadcn-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-md shadow-blue-500/20 shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-[#046c38] border border-emerald-200/80 flex items-center justify-center font-bold text-base shrink-0">
                     {{ strtoupper(substr($student->first_name, 0, 1) . substr((string) $student->last_name, 0, 1)) }}
                 </div>
                 <div>
@@ -100,40 +100,38 @@
             </div>
         </div>
 
-        {{-- Stats Row --}}
+        {{-- Unified Divided Attendance Metric Strip --}}
         @if($stats)
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                <div class="shadcn-card p-4">
-                    <p class="text-xs text-zinc-500">Persentase</p>
-                    <p class="text-2xl font-bold mt-1 {{ $stats['percentage'] >= 85 ? 'text-emerald-600' : ($stats['percentage'] >= 70 ? 'text-amber-600' : 'text-rose-600') }}">
-                        {{ $stats['percentage'] }}%
-                    </p>
-                    <p class="text-[11px] text-zinc-400">{{ $stats['total'] }} hari</p>
+            <div class="shadcn-card grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500">Persentase</p>
+                    <p class="num text-2xl font-semibold mt-1 text-slate-950">{{ $stats['percentage'] }}%</p>
+                    <p class="num text-[11px] text-slate-400">{{ $stats['total'] }} hari</p>
                 </div>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-                    <p class="text-xs text-emerald-700">Hadir</p>
-                    <p class="text-2xl font-bold text-emerald-700 mt-1">{{ $stats['hadir'] }}</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hadir</p>
+                    <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['hadir'] }}</p>
                 </div>
-                <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-                    <p class="text-xs text-amber-700">Terlambat</p>
-                    <p class="text-2xl font-bold text-amber-700 mt-1">{{ $stats['terlambat'] }}</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Terlambat</p>
+                    <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['terlambat'] }}</p>
                 </div>
-                <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-                    <p class="text-xs text-blue-700">Izin</p>
-                    <p class="text-2xl font-bold text-blue-700 mt-1">{{ $stats['izin'] }}</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Izin</p>
+                    <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['izin'] }}</p>
                 </div>
-                <div class="rounded-xl border border-violet-200 bg-violet-50/70 p-4">
-                    <p class="text-xs text-violet-700">Sakit</p>
-                    <p class="text-2xl font-bold text-violet-700 mt-1">{{ $stats['sakit'] }}</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Sakit</p>
+                    <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['sakit'] }}</p>
                 </div>
-                <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-                    <p class="text-xs text-rose-700">Alpha</p>
-                    <p class="text-2xl font-bold text-rose-700 mt-1">{{ $stats['alpha'] }}</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Alpha</p>
+                    <p class="num text-2xl font-semibold {{ $stats['alpha'] > 0 ? 'text-rose-600' : 'text-slate-950' }} mt-1">{{ $stats['alpha'] }}</p>
                 </div>
-                <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-4">
-                    <p class="text-xs text-orange-700">Streak Hadir</p>
-                    <p class="text-2xl font-bold text-orange-700 mt-1">{{ $stats['current_streak'] }}</p>
-                    <p class="text-[11px] text-orange-600/80">Maks: {{ $stats['longest_streak'] }} hr</p>
+                <div class="p-4">
+                    <p class="text-[11px] text-slate-500">Streak Hadir</p>
+                    <p class="num text-2xl font-semibold text-slate-950 mt-1">{{ $stats['current_streak'] }}</p>
+                    <p class="num text-[11px] text-slate-400">Maks {{ $stats['longest_streak'] }} hr</p>
                 </div>
             </div>
         @endif

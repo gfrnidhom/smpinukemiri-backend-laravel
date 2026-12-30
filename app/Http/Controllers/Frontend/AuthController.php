@@ -64,10 +64,10 @@ class AuthController extends Controller
             $request->session()->regenerate();
             Alert::success('Selamat Datang!', 'Login berhasil.');
 
-            if (Auth::user()->role === 'teacher') {
+            if (Auth::user()->isTeacher() || Auth::user()->isHomeroom()) {
                 return redirect()->route('attendance.dashboard');
             }
-            if (Auth::user()->role === 'admin') {
+            if (Auth::user()->isAdmin()) {
                 return redirect('/admin/');
             }
             return redirect('/');
@@ -100,9 +100,12 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    function logout()
+    function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

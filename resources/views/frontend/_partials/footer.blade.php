@@ -53,6 +53,7 @@
                     <li><a href="{{ route('headmaster', optional($headmaster)->name ?? 'Kepala Sekolah') }}">Kepala Sekolah</a></li>
                     <li><a href="{{ route('teacherandstaff') }}">Guru &amp; Staf</a></li>
                     <li><a href="{{ route('ppdb') }}">PPDB {{ date('Y') }}</a></li>
+                    <li><a href="{{ route('attendance.login') }}">Portal Absensi Guru</a></li>
                 </ul>
             </div>
 
@@ -150,19 +151,7 @@
             reveals.forEach((el) => el.classList.add('is-visible'));
         }
 
-        // Interactive Apple Specular Glass Glint on Desktop Fine-Pointer Devices
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-        if (!prefersReducedMotion && hasFinePointer) {
-            const glassTiles = document.querySelectorAll('.ed-bento-hero-primary, .ed-metric-card, .ed-solution-item, .nu-post-card, .ed-educator-card');
-            glassTiles.forEach((card) => {
-                card.addEventListener('pointermove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    card.style.setProperty('--glass-x', (e.clientX - rect.left) + 'px');
-                    card.style.setProperty('--glass-y', (e.clientY - rect.top) + 'px');
-                }, { passive: true });
-            });
-        }
+        // Clean header elevation & intersection reveal (removed mouse-tracking specular glint gimmick)
     });
 
     // Wilayah Indonesia AJAX Cascade (PPDB Registration)

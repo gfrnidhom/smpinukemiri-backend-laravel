@@ -15,7 +15,7 @@
             <div class="breadcumb-content text-center">
                 <div class="ed-compound-badge mb-3">
                     <span class="ed-badge-tag">Artikel</span>
-                    <span class="ed-badge-text">Diterbitkan {{ \Carbon\Carbon::parse($blogs['created_at'])->format('d M Y') }}</span>
+                    <span class="ed-badge-text">Diterbitkan {{ \Carbon\Carbon::parse($blogs['created_at'])->locale('id')->translatedFormat('d F Y') }}</span>
                 </div>
                 <h1 class="breadcumb-title fs-2 mx-auto" style="max-width: 820px;">{{ $blogs['title'] }}</h1>
                 <ul class="breadcumb-menu">
@@ -44,7 +44,7 @@
                                 </div>
                                 <div>
                                     <strong class="d-block text-dark small">{{ $author['name'] ?? 'Admin Sekolah' }}</strong>
-                                    <span class="small text-muted">{{ \Carbon\Carbon::parse($blogs['created_at'])->format('d F Y') }}</span>
+                                    <span class="small text-muted">{{ \Carbon\Carbon::parse($blogs['created_at'])->locale('id')->translatedFormat('d F Y') }}</span>
                                 </div>
                             </div>
 
@@ -89,7 +89,7 @@
                                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                                                 <h4 class="h6 fw-bold mb-0 text-dark">{{ $comment->name }}</h4>
                                                 <span class="small text-muted">
-                                                    {{ function_exists('dateFormat') ? dateFormat($comment->created_at) : \Carbon\Carbon::parse($comment->created_at)->format('d M Y') }}
+                                                    {{ function_exists('dateFormat') ? dateFormat($comment->created_at) : \Carbon\Carbon::parse($comment->created_at)->locale('id')->translatedFormat('d F Y') }}
                                                 </span>
                                             </div>
                                             <p class="mb-0 small text-secondary">{{ strip_tags($comment->description) }}</p>
@@ -178,7 +178,7 @@
                                                 </a>
                                             </h4>
                                             <span class="small text-muted">
-                                                {{ function_exists('dateFormat') ? dateFormat($post->created_at) : \Carbon\Carbon::parse($post->created_at)->format('d M Y') }}
+                                                {{ function_exists('dateFormat') ? dateFormat($post->created_at) : \Carbon\Carbon::parse($post->created_at)->locale('id')->translatedFormat('d F Y') }}
                                             </span>
                                         </div>
                                     </div>

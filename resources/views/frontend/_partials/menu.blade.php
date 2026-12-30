@@ -1,10 +1,7 @@
-@php
-    $isHomeHero = request()->routeIs('home-dashboard');
-@endphp
 <!--==============================
-    Floating Apple Liquid Glass Capsule Navigation Header (WCAG 2.1 AA)
+    Institutional Navigation Header
 ==============================-->
-<header class="th-header header-layout4 {{ $isHomeHero ? 'is-hero-overlay' : '' }}" role="banner">
+<header class="th-header header-layout4" role="banner">
     <div class="sticky-wrapper">
         <div class="menu-area">
             <div class="container">
@@ -14,17 +11,12 @@
                         <div class="col-auto">
                             <div class="header-logo">
                                 <a href="{{ route('home-dashboard') }}" aria-label="{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }} - Beranda">
-                                    @if($isHomeHero)
-                                        <img src="{{ $settings['second_logo'] ?: $settings['first_logo'] }}" width="190" height="40" alt="{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}" class="ed-logo-light">
-                                        <img src="{{ $settings['first_logo'] }}" width="190" height="40" alt="{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}" class="ed-logo-dark">
-                                    @else
-                                        <img src="{{ $settings['first_logo'] }}" width="190" height="40" alt="{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}">
-                                    @endif
+                                    <img src="{{ $settings['first_logo'] }}" width="190" height="40" alt="{{ $settings['site_name'] ?? 'SMP Islam Nurul Ulum' }}">
                                 </a>
                             </div>
                         </div>
 
-                        <!-- Center Apple Segmented Pill Navigation -->
+                        <!-- Center Navigation -->
                         <div class="col-auto">
                             <nav class="main-menu d-none d-lg-inline-block ed-nav-pill-shell" aria-label="Navigasi Utama">
                                 <ul>
@@ -57,7 +49,7 @@
                             </button>
                         </div>
 
-                        <!-- Right Liquid Pill Action Controls -->
+                        <!-- Right Action Controls -->
                         <div class="col-auto d-none d-lg-block">
                             <div class="d-flex align-items-center gap-2">
                                 @guest
@@ -71,13 +63,22 @@
                                 @endguest
 
                                 @auth
-                                    <a href="{{ route('ppdb.showRegistrationResult') }}" class="ed-nav-btn-outline">
-                                        Riwayat PPDB
-                                    </a>
-                                    <a href="{{ route('logout') }}" class="ed-nav-btn-dark" aria-label="Keluar dari akun {{ Auth::user()->name }}">
-                                        <span>{{ Str::limit(Auth::user()->name, 14) }}</span>
-                                        <span class="ed-arrow-circle" aria-hidden="true"><i class="far fa-sign-out-alt"></i></span>
-                                    </a>
+                                    @if(Auth::user()->canAccessAdminPortal())
+                                        <a href="{{ route('attendance.dashboard') }}" class="ed-nav-btn-outline">
+                                            Portal Absensi
+                                        </a>
+                                    @else
+                                        <a href="{{ route('ppdb.showRegistrationResult') }}" class="ed-nav-btn-outline">
+                                            Riwayat PPDB
+                                        </a>
+                                    @endif
+                                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="ed-nav-btn-dark border-0" aria-label="Keluar dari akun {{ Auth::user()->name }}">
+                                            <span>{{ Str::limit(Auth::user()->name, 14) }}</span>
+                                            <span class="ed-arrow-circle" aria-hidden="true"><i class="far fa-sign-out-alt"></i></span>
+                                        </button>
+                                    </form>
                                 @endauth
                             </div>
                         </div>
