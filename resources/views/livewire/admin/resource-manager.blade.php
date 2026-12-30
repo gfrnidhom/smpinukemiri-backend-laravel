@@ -1,0 +1,197 @@
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <p class="text-xs font-medium text-zinc-400 uppercase tracking-wider">{{ $config['group'] }}</p>
+            <h2 class="text-xl font-semibold tracking-tight text-zinc-900">{{ $config['label'] }}</h2>
+        </div>
+        <div class="flex items-center gap-2">
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari {{ strtolower($config['label']) }}..." class="shadcn-input w-56" />
+            <button type="button" wire:click="openCreate" class="shadcn-btn-primary">
+                + Tambah {{ $config['singular'] }}
+            </button>
+        </div>
+    </div>
+
+    @if($flashMessage)
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center justify-between">
+            <span>{{ $flashMessage }}</span>
+            <button type="button" wire:click="$set('flashMessage', null)" class="font-bold text-emerald-600">&times;</button>
+        </div>
+    @endif
+
+    <div class="shadcn-card overflow-hidden">
+        @if($records->isEmpty())
+            <div class="p-12 text-center text-sm text-zinc-500">
+                Belum ada data {{ strtolower($config['label']) }}. Klik tombol <strong>+ Tambah</strong> untuk membuat data baru.
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-zinc-50 text-xs text-zinc-500 border-b border-zinc-200">
+                        <tr>
+                            @foreach($config['columns'] as $col)
+                                <th class="px-4 py-3 font-medium">{{ $col['label'] }}</th>
+                            @endforeach
+                            @if($resource === 'teachers')
+                                <th class="px-4 py-3 font-medium">Akun Login</th>
+                            @endif
+                            <th class="px-4 py-3 font-medium text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        @foreach($records as $record)
+                            <tr class="hover:bg-zinc-50/70">
+                                @foreach($config['columns'] as $col)
+                                    @php
+                                        $val = data_get($record, $col['key']);
+                                        $colType = $col['type'] ?? 'text';
+                                    @endphp
+                                    <td class="px-4 py-3">
+                                        @if($colType === 'image')
+                                            @if($val)
+                                                <img src="{{ asset('storage/' . $val) }}" alt="" class="w-9 h-9 rounded-md object-cover border border-zinc-200">
+                                            @else
+                                                <div class="w-9 h-9 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center text-[10px] text-zinc-400">IMG</div>
+                                            @endif
+                                        @elseif(! empty($col['badge']))
+                                            @php
+                                                $strVal = (string) ($val ?? '-');
+                                                $badgeColor = match(strtolower($strVal)) {
+                                                    'active', 'open', 'published', 'accepted', 'approved', 'admin' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                                                    'pending', 'draft', 'upcoming', 'teacher' => 'border-amber-200 bg-amber-50 text-amber-700',
+                                                    'inactive', 'closed', 'rejected', 'retired' => 'border-rose-200 bg-rose-50 text-rose-700',
+                                                    default => 'border-zinc-200 bg-zinc-50 text-zinc-700',
+                                                };
+                                            @endphp
+                                            <span class="shadcn-badge {{ $badgeColor }}">{{ $strVal }}</span>
+                                        @else
+                                            @php
+                                                $cleanText = strip_tags((string) ($val ?? '-'));
+                                                if (! empty($col['limit'])) {
+                                                    $cleanText = \Illuminate\Support\Str::limit($cleanText, $col['limit']);
+                                                }
+                                            @endphp
+                                            <span class="text-zinc-800">{{ $cleanText }}</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+
+                                @if($resource === 'teachers')
+                                    <td class="px-4 py-3">
+                                        <span class="shadcn-badge {{ $record->user_id ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-blue-200 bg-blue-50 text-blue-700' }}">
+                                            {{ $record->user_id ? 'Terhubung' : 'Auto-Login Siap' }}
+                                        </span>
+                                    </td>
+                                @endif
+
+                                <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                                    @if($resource === 'students')
+                                        <a href="{{ route('attendance.students.show', $record->id) }}" wire:navigate class="shadcn-btn-secondary h-8 px-2.5 text-xs">
+                                            Detail & Heatmap
+                                        </a>
+                                    @endif
+                                    @if($resource === 'teachers')
+                                        <button type="button" wire:click="syncTeacherAccount({{ $record->id }})" class="shadcn-btn-secondary h-8 px-2.5 text-xs">
+                                            Sinkron / Reset Pwd
+                                        </button>
+                                    @endif
+                                    <button type="button" wire:click="openEdit({{ $record->id }})" class="shadcn-btn-outline h-8 px-2.5 text-xs">
+                                        Edit
+                                    </button>
+                                    <button type="button"
+                                            wire:click="deleteRecord({{ $record->id }})"
+                                            wire:confirm="Yakin ingin menghapus data ini?"
+                                            class="shadcn-btn-outline h-8 px-2.5 text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200">
+                                        Hapus
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            @if($records->hasPages())
+                <div class="px-5 py-3 border-t border-zinc-200 bg-zinc-50/50">
+                    {{ $records->links() }}
+                </div>
+            @endif
+        @endif
+    </div>
+
+    {{-- shadcn Dialog Modal for Create / Edit --}}
+    @if($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/50 overflow-y-auto">
+            <div class="shadcn-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white shadow-xl">
+                <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
+                    <h3 class="text-base font-semibold text-zinc-900">
+                        {{ $editingId ? 'Edit ' . $config['singular'] : 'Tambah ' . $config['singular'] }}
+                    </h3>
+                    <button type="button" wire:click="$set('showModal', false)" class="text-zinc-400 hover:text-zinc-900 text-xl leading-none">&times;</button>
+                </div>
+
+                <form wire:submit="save" class="flex-1 overflow-y-auto p-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        @foreach($config['fields'] as $field)
+                            @php
+                                $name = $field['name'];
+                                $type = $field['type'];
+                                $span = ! empty($field['full']) ? 'sm:col-span-2' : '';
+                            @endphp
+                            <div class="{{ $span }}">
+                                <label class="block text-xs font-medium text-zinc-700 mb-1">
+                                    {{ $field['label'] }}
+                                    @if(! empty($field['required']))
+                                        <span class="text-rose-500">*</span>
+                                    @endif
+                                </label>
+
+                                @if($type === 'textarea')
+                                    <textarea wire:model="form.{{ $name }}" rows="3" class="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"></textarea>
+                                @elseif($type === 'select')
+                                    <select wire:model="form.{{ $name }}" class="shadcn-select">
+                                        <option value="">-- Pilih --</option>
+                                        @foreach($field['options'] as $optVal => $optLabel)
+                                            <option value="{{ $optVal }}">{{ $optLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                @elseif($type === 'relation')
+                                    <select wire:model="form.{{ $name }}" class="shadcn-select">
+                                        <option value="">-- Pilih {{ $field['label'] }} --</option>
+                                        @foreach($relationOptions[$name] ?? [] as $relId => $relLabel)
+                                            <option value="{{ $relId }}">{{ $relLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                @elseif($type === 'image')
+                                    <input type="file" wire:model="uploads.{{ $name }}" accept="image/*" class="block w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-zinc-200 file:text-xs file:font-medium file:bg-zinc-50 file:text-zinc-700 hover:file:bg-zinc-100" />
+                                    @if(! empty($form[$name]) && empty($uploads[$name]))
+                                        <img src="{{ asset('storage/' . $form[$name]) }}" alt="" class="mt-2 h-16 rounded-md border border-zinc-200 object-cover">
+                                    @endif
+                                @else
+                                    <input type="{{ $type }}" wire:model="form.{{ $name }}" class="shadcn-input" />
+                                @endif
+
+                                @error("form.{$name}")
+                                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                                @enderror
+                                @error("uploads.{$name}")
+                                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-zinc-200 flex items-center justify-end gap-2">
+                        <button type="button" wire:click="$set('showModal', false)" class="shadcn-btn-outline">
+                            Batal
+                        </button>
+                        <button type="submit" class="shadcn-btn-primary" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="save">Simpan</span>
+                            <span wire:loading wire:target="save">Menyimpan...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</div>

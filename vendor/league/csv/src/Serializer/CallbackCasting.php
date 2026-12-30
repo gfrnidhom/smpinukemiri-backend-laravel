@@ -42,13 +42,14 @@ final class CallbackCasting implements TypeCasting
     /** @var Closure(mixed, bool, mixed...): mixed */
     private Closure $callback;
     private array $options = [];
-    private string $message;
+    private readonly string $message;
+    private readonly TypeCastingInfo $info;
 
     public function __construct(
         ReflectionProperty|ReflectionParameter $reflectionProperty,
         private readonly ?string $alias = null
     ) {
-        [$this->type, $this->isNullable] = self::resolve($reflectionProperty);
+        [$this->type, $this->isNullable] = self::resolve($reflectionProperty, $alias);
 
         $this->message = match (true) {
             $reflectionProperty instanceof ReflectionParameter => 'The method `'.$reflectionProperty->getDeclaringClass()?->getName().'::'.$reflectionProperty->getDeclaringFunction()->getName().'` argument `'.$reflectionProperty->getName().'` must be typed with a supported type.',
@@ -56,6 +57,12 @@ final class CallbackCasting implements TypeCasting
         };
 
         $this->callback = fn (mixed $value, bool $isNullable, mixed ...$arguments): mixed => $value;
+        $this->info = TypeCastingInfo::fromAccessor($reflectionProperty);
+    }
+
+    public function info(): TypeCastingInfo
+    {
+        return $this->info;
     }
 
     /**
@@ -97,12 +104,12 @@ final class CallbackCasting implements TypeCasting
             return ($this->callback)($value, $this->isNullable, ...$this->options);
         } catch (Throwable $exception) {
             ! $exception instanceof TypeCastingFailed || throw $exception;
-            null !== $value || throw TypeCastingFailed::dueToNotNullableType($this->type, $exception);
+            null !== $value || throw TypeCastingFailed::dueToNotNullableType($this->type, $exception, $this->info);
 
             throw TypeCastingFailed::dueToInvalidValue(match (true) {
                 '' === $value => 'empty string',
                 default => $value,
-            }, $this->type, $exception);
+            }, $this->type, $exception, $this->info);
         }
     }
 
@@ -244,7 +251,11 @@ final class CallbackCasting implements TypeCasting
                 continue;
             }
 
-            if (self::aliasSupportsType($type) || (Type::Mixed->value === $type && self::supportsAlias($alias))) {
+            if (
+                self::aliasSupportsType($type) ||
+                (Type::Mixed->value === $type && self::supportsAlias($alias))
+                || isset(self::$aliases[Type::Mixed->value][$alias])
+            ) {
                 return true;
             }
         }
@@ -317,7 +328,7 @@ final class CallbackCasting implements TypeCasting
      *
      * @return array{0:string, 1:bool}
      */
-    private static function resolve(ReflectionParameter|ReflectionProperty $reflectionProperty): array
+    private static function resolve(ReflectionParameter|ReflectionProperty $reflectionProperty, ?string $alias = null): array
     {
         if (null === $reflectionProperty->getType()) {
             return [Type::Mixed->value, true];
@@ -327,7 +338,8 @@ final class CallbackCasting implements TypeCasting
 
         $type = null;
         $isNullable = false;
-        $hasMixed = false;
+        $hasMixed = null !== $alias && isset(self::$aliases[Type::Mixed->value][$alias]);
+
         foreach ($types as $foundType) {
             if (!$isNullable && $foundType->allowsNull()) {
                 $isNullable = true;

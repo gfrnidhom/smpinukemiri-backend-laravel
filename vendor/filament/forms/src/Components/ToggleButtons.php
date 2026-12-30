@@ -28,11 +28,15 @@ class ToggleButtons extends Field implements Contracts\CanDisableOptions
 
     protected bool | Closure $isInline = false;
 
+    protected bool | Closure $areButtonLabelsHidden = false;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->default(fn (ToggleButtons $component): mixed => $component->isMultiple() ? [] : null);
+
+        $this->rule('array', static fn (ToggleButtons $component): bool => $component->isMultiple());
 
         $this->afterStateHydrated(static function (ToggleButtons $component, $state): void {
             if (! $component->isMultiple()) {
@@ -82,6 +86,18 @@ class ToggleButtons extends Field implements Contracts\CanDisableOptions
     public function isInline(): bool
     {
         return (bool) $this->evaluate($this->isInline);
+    }
+
+    public function hiddenButtonLabels(bool | Closure $condition = true): static
+    {
+        $this->areButtonLabelsHidden = $condition;
+
+        return $this;
+    }
+
+    public function areButtonLabelsHidden(): bool
+    {
+        return (bool) $this->evaluate($this->areButtonLabelsHidden);
     }
 
     public function multiple(bool | Closure $condition = true): static

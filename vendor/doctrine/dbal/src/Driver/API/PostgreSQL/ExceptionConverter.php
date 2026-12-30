@@ -7,6 +7,7 @@ namespace Doctrine\DBAL\Driver\API\PostgreSQL;
 use Doctrine\DBAL\Driver\API\ExceptionConverter as ExceptionConverterInterface;
 use Doctrine\DBAL\Driver\Exception;
 use Doctrine\DBAL\Exception\ConnectionException;
+use Doctrine\DBAL\Exception\ConnectionLost;
 use Doctrine\DBAL\Exception\DatabaseDoesNotExist;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\DriverException;
@@ -46,6 +47,7 @@ final class ExceptionConverter implements ExceptionConverterInterface
             case '23502':
                 return new NotNullConstraintViolationException($exception, $query);
 
+            case '23001':
             case '23503':
                 return new ForeignKeyConstraintViolationException($exception, $query);
 
@@ -75,6 +77,13 @@ final class ExceptionConverter implements ExceptionConverterInterface
 
             case '08006':
                 return new ConnectionException($exception, $query);
+        }
+
+        if (
+            str_contains($exception->getMessage(), 'terminating connection')
+            || str_contains($exception->getMessage(), 'server closed the connection')
+        ) {
+            return new ConnectionLost($exception, $query);
         }
 
         return new DriverException($exception, $query);

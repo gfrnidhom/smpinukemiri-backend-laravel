@@ -8,17 +8,12 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
-        "blendbyte/filament-title-with-slug": "^1.0",
-        "filament/actions": "^3.2",
-        "filament/filament": "^3.2",
-        "filament/spatie-laravel-settings-plugin": "^3.2",
-        "laravel/framework": "^11.31",
+        "laravel/framework": "^11.46",
         "laravel/tinker": "^2.9",
         "laravolt/indonesia": "^0.35.0",
-        "outerweb/filament-settings": "^1.2",
+        "livewire/livewire": "^3.5",
         "outerweb/settings": "^1.0",
         "owenvoke/blade-fontawesome": "^2.8",
-        "pxlrbt/filament-excel": "^2.4",
         "realrashid/sweet-alert": "^7.2",
         "spatie/laravel-pdf": "^1.5",
         "teguh02/indonesia-territory-forms": "^1.1"
@@ -51,8 +46,7 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi",
-            "@php artisan filament:upgrade"
+            "@php artisan package:discover --ansi"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -79,6 +73,9 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "audit": {
+            "block-insecure": false
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

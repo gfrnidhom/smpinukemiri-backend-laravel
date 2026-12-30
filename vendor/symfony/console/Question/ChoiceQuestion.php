@@ -25,9 +25,9 @@ class ChoiceQuestion extends Question
     private string $errorMessage = 'Value "%s" is invalid';
 
     /**
-     * @param string                     $question The question to ask to the user
-     * @param array                      $choices  The list of available choices
-     * @param string|bool|int|float|null $default  The default answer to return
+     * @param string                                   $question The question to ask to the user
+     * @param array<string|bool|int|float|\Stringable> $choices  The list of available choices
+     * @param string|bool|int|float|null               $default  The default answer to return
      */
     public function __construct(
         string $question,
@@ -45,7 +45,7 @@ class ChoiceQuestion extends Question
     }
 
     /**
-     * Returns available choices.
+     * @return array<string|bool|int|float|\Stringable>
      */
     public function getChoices(): array
     {
@@ -150,13 +150,7 @@ class ChoiceQuestion extends Question
 
                 $result = array_search($value, $choices);
 
-                if (!$isAssoc) {
-                    if (false !== $result) {
-                        $result = $choices[$result];
-                    } elseif (isset($choices[$value])) {
-                        $result = $choices[$value];
-                    }
-                } elseif (false === $result && isset($choices[$value])) {
+                if (false === $result && isset($choices[$value])) {
                     $result = $value;
                 }
 
@@ -165,7 +159,7 @@ class ChoiceQuestion extends Question
                 }
 
                 // For associative choices, consistently return the key as string:
-                $multiselectChoices[] = $isAssoc ? (string) $result : $result;
+                $multiselectChoices[] = $isAssoc ? (string) $result : $choices[$result];
             }
 
             if ($multiselect) {

@@ -22,6 +22,8 @@ trait HasState
      */
     protected array $afterStateUpdated = [];
 
+    protected int $afterStateUpdatedHookIndex = 0;
+
     protected ?Closure $beforeStateDehydrated = null;
 
     protected mixed $defaultState = null;
@@ -40,7 +42,7 @@ trait HasState
 
     protected ?string $statePath = null;
 
-    protected string $cachedAbsoluteStatePath;
+    protected ?string $cachedAbsoluteStatePath = null;
 
     /**
      * @var string | array<string> | Closure | null
@@ -68,7 +70,7 @@ trait HasState
 
     public function afterStateUpdated(?Closure $callback): static
     {
-        $this->afterStateUpdated[] = $callback;
+        $this->afterStateUpdated[$this->afterStateUpdatedHookIndex++] = $callback;
 
         return $this;
     }
@@ -89,10 +91,10 @@ trait HasState
         return $this;
     }
 
-    public function callAfterStateUpdated(): static
+    public function callAfterStateUpdated(bool $shouldBubbleToParents = true): static
     {
-        foreach ($this->afterStateUpdated as $callback) {
-            $runId = spl_object_id($callback) . md5(json_encode($this->getState()));
+        foreach ($this->afterStateUpdated as $callbackIndex => $callback) {
+            $runId = $callbackIndex . ':' . md5(json_encode($this->getState()));
 
             if (store($this)->has('executedAfterStateUpdatedCallbacks', iKey: $runId)) {
                 continue;
@@ -101,6 +103,10 @@ trait HasState
             $this->callAfterStateUpdatedHook($callback);
 
             store($this)->push('executedAfterStateUpdatedCallbacks', value: $runId, iKey: $runId);
+        }
+
+        if ($shouldBubbleToParents) {
+            $this->getContainer()->getParentComponent()?->callAfterStateUpdated();
         }
 
         return $this;
@@ -170,7 +176,17 @@ trait HasState
     {
         if (! ($isDehydrated && $this->isDehydrated())) {
             if ($this->hasStatePath()) {
-                Arr::forget($state, $this->getStatePath());
+                $rootContainer = $this->getContainer();
+
+                while (! $rootContainer->isRoot()) {
+                    $rootContainer = $rootContainer->getParentComponent()->getContainer();
+                }
+
+                $statePath = $this->getStatePath();
+
+                if (! $rootContainer->hasDehydratedComponent($statePath)) {
+                    Arr::forget($state, $statePath);
+                }
 
                 return;
             }
@@ -179,21 +195,17 @@ trait HasState
             // we need to dehydrate the child component containers while
             // informing them that they are not dehydrated, so that their
             // child components get removed from the state.
-            foreach ($this->getChildComponentContainers() as $container) {
+            foreach ($this->getChildComponentContainers(withHidden: true) as $container) {
                 $container->dehydrateState($state, isDehydrated: false);
             }
 
             return;
         }
 
-        if ($this->getStatePath(isAbsolute: false)) {
+        if ($this->hasStatePath()) {
             foreach ($this->getStateToDehydrate() as $key => $value) {
                 Arr::set($state, $key, $value);
             }
-        }
-
-        if ($this->isHiddenAndNotDehydrated()) {
-            return;
         }
 
         foreach ($this->getChildComponentContainers(withHidden: true) as $container) {
@@ -409,7 +421,7 @@ trait HasState
             return $this->statePath ?? '';
         }
 
-        if (isset($this->cachedAbsoluteStatePath)) {
+        if ($this->cachedAbsoluteStatePath !== null) {
             return $this->cachedAbsoluteStatePath;
         }
 
@@ -438,7 +450,11 @@ trait HasState
 
     public function isDehydrated(): bool
     {
-        return (bool) $this->evaluate($this->isDehydrated);
+        if (! $this->evaluate($this->isDehydrated)) {
+            return false;
+        }
+
+        return ! $this->isHiddenAndNotDehydrated();
     }
 
     public function isDehydratedWhenHidden(): bool
@@ -494,7 +510,7 @@ trait HasState
 
     protected function flushCachedAbsoluteStatePath(): void
     {
-        unset($this->cachedAbsoluteStatePath);
+        $this->cachedAbsoluteStatePath = null;
     }
 
     /**

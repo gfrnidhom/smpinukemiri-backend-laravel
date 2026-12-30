@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TeacherAccountService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -33,21 +34,46 @@ class AuthController extends Controller
 
     function postLogin(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
+        $request->validate([
+            'email' => 'required|string',
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $identifier = trim((string) $request->input('email'));
+        $password = (string) $request->input('password');
+
+        $loggedIn = false;
+
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $loggedIn = Auth::attempt(['email' => $identifier, 'password' => $password]);
+        } else {
+            $loggedIn = Auth::attempt(['username' => $identifier, 'password' => $password]);
+        }
+
+        if (! $loggedIn) {
+            $teacherUser = app(TeacherAccountService::class)
+                ->authenticateTeacherWithoutAccount($identifier, $password);
+
+            if ($teacherUser) {
+                Auth::login($teacherUser);
+                $loggedIn = true;
+            }
+        }
+
+        if ($loggedIn) {
+            $request->session()->regenerate();
             Alert::success('Selamat Datang!', 'Login berhasil.');
 
-            if (Auth::user()->role == 'admin') {
+            if (Auth::user()->role === 'teacher') {
+                return redirect()->route('attendance.dashboard');
+            }
+            if (Auth::user()->role === 'admin') {
                 return redirect('/admin/');
             }
             return redirect('/');
         }
 
-        Alert::error('Gagal!', 'Email atau password salah.');
+        Alert::error('Gagal!', 'Email/NIP atau password salah.');
         return back();
     }
 

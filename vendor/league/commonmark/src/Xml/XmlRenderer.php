@@ -36,6 +36,10 @@ final class XmlRenderer implements DocumentRendererInterface
     {
         $this->environment->dispatch(new DocumentPreRenderEvent($document, 'xml'));
 
+        // Indentation is purely cosmetic, so it's capped to keep the output size linear
+        // (rather than quadratic) with respect to the depth of the document.
+        $maxIndent = $this->getMaxIndentationLevel();
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
 
         $indent = 0;
@@ -52,11 +56,11 @@ final class XmlRenderer implements DocumentRendererInterface
             if ($event->isEntering()) {
                 $attrs = $renderer->getXmlAttributes($node);
 
-                $xml .= "\n" . \str_repeat(self::INDENTATION, $indent);
+                $xml .= "\n" . \str_repeat(self::INDENTATION, \min($indent, $maxIndent));
                 $xml .= self::tag($tagName, $attrs, $selfClosing);
 
                 if ($node instanceof StringContainerInterface) {
-                    $xml .= Xml::escape($node->getLiteral());
+                    $xml .= self::escape($node->getLiteral());
                 }
 
                 if ($closeImmediately && ! $selfClosing) {
@@ -68,7 +72,7 @@ final class XmlRenderer implements DocumentRendererInterface
                 }
             } elseif (! $closeImmediately) {
                 $indent--;
-                $xml .= "\n" . \str_repeat(self::INDENTATION, $indent);
+                $xml .= "\n" . \str_repeat(self::INDENTATION, \min($indent, $maxIndent));
                 $xml .= self::tag('/' . $tagName);
             }
         }
@@ -76,10 +80,15 @@ final class XmlRenderer implements DocumentRendererInterface
         return new RenderedContent($document, $xml . "\n");
     }
 
+    private function getMaxIndentationLevel(): int
+    {
+        return $this->environment->getConfiguration()->get('xml/max_indentation_level');
+    }
+
     /**
      * @param array<string, string|int|float|bool> $attrs
      */
-    private static function tag(string $name, array $attrs = [], bool $selfClosing = \false): string
+    private static function tag(string $name, array $attrs = [], bool $selfClosing = false): string
     {
         $result = '<' . $name;
         foreach ($attrs as $key => $value) {
@@ -101,7 +110,7 @@ final class XmlRenderer implements DocumentRendererInterface
     private static function convertAndEscape($value): string
     {
         if (\is_string($value)) {
-            return Xml::escape($value);
+            return self::escape($value);
         }
 
         if (\is_int($value) || \is_float($value)) {
@@ -112,8 +121,16 @@ final class XmlRenderer implements DocumentRendererInterface
             return $value ? 'true' : 'false';
         }
 
-        // @phpstan-ignore-next-line
         throw new InvalidArgumentException('$value must be a string, int, float, or bool');
+    }
+
+    /**
+     * Like cmark, replaces the characters that XML 1.0 doesn't allow, not even as references, with U+FFFD
+     */
+    private static function escape(string $string): string
+    {
+        // Matching U+FFFE and U+FFFF by their bytes avoids the "u" modifier, which would fail on invalid UTF-8
+        return Xml::escape((string) \preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', "\u{FFFD}", $string));
     }
 
     private function findXmlRenderer(Node $node): XmlNodeRendererInterface

@@ -1,6 +1,20 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceReportController;
 use App\Http\Controllers\Frontend\AboutController;
+use App\Http\Middleware\EnsureAttendanceAccess;
+use App\Livewire\Admin\ResourceManager as AdminResourceManager;
+use App\Livewire\Admin\SettingsManager as AdminSettingsManager;
+use App\Livewire\Attendance\Dashboard as AttendanceDashboard;
+use App\Livewire\Attendance\DailyInput as AttendanceDailyInput;
+use App\Livewire\Attendance\Login as AttendanceLogin;
+use App\Livewire\Attendance\Report as AttendanceReport;
+use App\Livewire\Attendance\ScanQr as AttendanceScanQr;
+use App\Livewire\Attendance\StudentCheck as AttendanceStudentCheck;
+use App\Livewire\Attendance\StudentDetail as AttendanceStudentDetail;
+use App\Livewire\Attendance\StudentIdCards as AttendanceStudentIdCards;
+use App\Livewire\Attendance\StudentIndex as AttendanceStudentIndex;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Frontend\AuthController;
 use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\ContactController;
@@ -53,4 +67,46 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/ppdb/showResumeRegistration/{registration_number}', [PPDBController::class, 'showResumeRegistration'])->name('ppdb.showResumeRegistration');
     Route::get('/download-student-files/{id}', [PPDBController::class, 'downloadStudentFiles'])->name('ppdb.downloadFiles');
+
+    // Admin Attendance PDF Reports
+    Route::get('/admin/attendance/report-pdf', [AttendanceReportController::class, 'reportPdf'])->name('admin.attendance.report-pdf');
+    Route::get('/admin/attendance/student/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])->name('admin.attendance.student-pdf');
+});
+
+// Panel Admin Utama (Livewire + Tailwind CSS + shadcn UI — Non-Filament)
+Route::prefix('admin')->group(function () {
+    Route::get('/login', AttendanceLogin::class)->name('admin.login');
+
+    Route::middleware(EnsureAttendanceAccess::class)->group(function () {
+        Route::get('/', AttendanceDashboard::class)->name('admin.dashboard');
+        Route::get('/manage/{resource}', AdminResourceManager::class)->name('admin.resource');
+        Route::get('/settings/{section?}', AdminSettingsManager::class)->name('admin.settings');
+    });
+});
+
+// Portal Absensi Siswa (Livewire + Tailwind CSS + shadcn UI — Non-Filament)
+Route::prefix('absensi')->name('attendance.')->group(function () {
+    Route::get('/login', AttendanceLogin::class)->name('login');
+
+    Route::middleware(EnsureAttendanceAccess::class)->group(function () {
+        Route::get('/', AttendanceDashboard::class)->name('dashboard');
+        Route::get('/scan', AttendanceScanQr::class)->name('scan');
+        Route::get('/input', AttendanceDailyInput::class)->name('input');
+        Route::get('/cek-siswa', AttendanceStudentCheck::class)->name('check');
+        Route::get('/siswa', AttendanceStudentIndex::class)->name('students');
+        Route::get('/siswa/{student}', AttendanceStudentDetail::class)->name('students.show');
+        Route::get('/kartu-qr', AttendanceStudentIdCards::class)->name('id-cards');
+        Route::get('/laporan', AttendanceReport::class)->name('report');
+
+        Route::get('/laporan/pdf', [AttendanceReportController::class, 'reportPdf'])->name('report-pdf');
+        Route::get('/siswa/{student}/pdf', [AttendanceReportController::class, 'studentPdf'])->name('student-pdf');
+
+        Route::post('/logout', function (\Illuminate\Http\Request $request) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('attendance.login');
+        })->name('logout');
+    });
 });

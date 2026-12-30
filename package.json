@@ -20,5 +20,8 @@
     },
     "dependencies": {
         "puppeteer": "^24.2.1"
-    }
+    },
+    "browserslist": [
+        "defaults"
+    ]
 }

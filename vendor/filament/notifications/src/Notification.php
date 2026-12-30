@@ -32,6 +32,8 @@ class Notification extends ViewComponent implements Arrayable
     use Concerns\HasTitle;
     use HasColor;
 
+    private const MAX_SESSION_NOTIFICATIONS = 50;
+
     /**
      * @var view-string
      */
@@ -55,14 +57,6 @@ class Notification extends ViewComponent implements Arrayable
         $static->configure();
 
         return $static;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function getViewData(): array
-    {
-        return $this->viewData;
     }
 
     public function toArray(): array
@@ -115,7 +109,11 @@ class Notification extends ViewComponent implements Arrayable
             $static->view($data['view']);
         }
 
-        $static->viewData($data['viewData'] ?? []);
+        $static->viewData(Arr::except($data['viewData'] ?? [], [
+            ...array_keys($static->extractPublicMethods()),
+            $static->viewIdentifier,
+            'attributes',
+        ]));
         $static->body($data['body'] ?? null);
         $static->color($data['color'] ?? null);
         $static->duration($data['duration'] ?? $static->getDuration());
@@ -147,10 +145,15 @@ class Notification extends ViewComponent implements Arrayable
 
     public function send(): static
     {
-        session()->push(
-            'filament.notifications',
-            $this->toArray(),
-        );
+        $notifications = session()->get('filament.notifications') ?? [];
+
+        if (! is_array($notifications)) {
+            $notifications = [];
+        }
+
+        $notifications[] = $this->toArray();
+
+        session()->put('filament.notifications', array_slice($notifications, -self::MAX_SESSION_NOTIFICATIONS));
 
         return $this;
     }
@@ -296,7 +299,7 @@ class Notification extends ViewComponent implements Arrayable
             Assert::assertNotSame(
                 collect($expectedNotification)->except(['id'])->toArray(),
                 collect($notification->toArray())->except(['id'])->toArray(),
-                'The notification with the given configration was sent'
+                'The notification with the given configuration was sent'
             );
 
             return;

@@ -18,9 +18,9 @@ use CallbackFilterIterator;
 use Closure;
 use Deprecated;
 use Iterator;
-use OutOfBoundsException;
 use ReflectionException;
 use ReflectionFunction;
+use SortDirection;
 
 use function array_key_exists;
 use function array_reduce;
@@ -29,13 +29,17 @@ use function array_values;
 use function is_string;
 
 /**
- * Criteria to filter a {@link TabularDataReader} object.
+ * Criteria to filter a {@link TabularData} object.
  *
  * @phpstan-import-type ConditionExtended from Query\PredicateCombinator
  * @phpstan-import-type OrderingExtended from Query\SortCombinator
  */
 class Statement
 {
+    final protected const int COLUMN_ALL = 0;
+    final protected const int COLUMN_INCLUDE = 1;
+    final protected const int COLUMN_EXCLUDE = 2;
+
     /** @var array<ConditionExtended> Callables to filter the iterator. */
     protected array $where = [];
     /** @var array<OrderingExtended> Callables to sort the iterator. */
@@ -46,45 +50,37 @@ class Statement
     protected int $limit = -1;
     /** @var array<string|int> */
     protected array $select = [];
+    /** @var self::COLUMN_* */
+    protected int $select_mode = self::COLUMN_ALL;
 
     /**
-     * @param ?callable(array, array-key): bool $where, Deprecated argument use Statement::where instead
-     * @param int $offset, Deprecated argument use Statement::offset instead
-     * @param int $limit, Deprecated argument use Statement::limit instead
-     *
-     * @throws Exception
-     * @throws InvalidArgument
-     * @throws ReflectionException
-     */
-    public static function create(?callable $where = null, int $offset = 0, int $limit = -1): self
-    {
-        $stmt = new self();
-        if (null !== $where) {
-            $stmt = $stmt->where($where);
-        }
-
-        if (0 !== $offset) {
-            $stmt = $stmt->offset($offset);
-        }
-
-        if (-1 !== $limit) {
-            $stmt = $stmt->limit($limit);
-        }
-
-        return $stmt;
-    }
-
-    /**
-     * Sets the Iterator element columns.
+     * Select all the columns from the tabular data that MUST BE present in the ResultSet.
      */
     public function select(string|int ...$columns): self
     {
-        if ($columns === $this->select) {
+        if ($columns === $this->select && self::COLUMN_INCLUDE === $this->select_mode) {
             return $this;
         }
 
         $clone = clone $this;
         $clone->select = $columns;
+        $clone->select_mode = [] === $columns ? self::COLUMN_ALL : self::COLUMN_INCLUDE;
+
+        return $clone;
+    }
+
+    /**
+     * Select all the columns from the tabular data that MUST NOT BE present in the ResultSet.
+     */
+    public function selectAllExcept(string|int ...$columns): self
+    {
+        if ($columns === $this->select && self::COLUMN_EXCLUDE === $this->select_mode) {
+            return $this;
+        }
+
+        $clone = clone $this;
+        $clone->select = $columns;
+        $clone->select_mode = [] === $columns ? self::COLUMN_ALL : self::COLUMN_EXCLUDE;
 
         return $clone;
     }
@@ -240,7 +236,7 @@ class Statement
      */
     public function orderByAsc(string|int $column, callable|Closure|null $callback = null): self
     {
-        return $this->orderBy(Query\Ordering\Column::sortOn($column, 'asc', $callback));
+        return $this->orderBy(Query\Ordering\Column::sortOn($column, SortDirection::Ascending, $callback));
     }
 
     /**
@@ -250,7 +246,7 @@ class Statement
      */
     public function orderByDesc(string|int $column, callable|Closure|null $callback = null): self
     {
-        return $this->orderBy(Query\Ordering\Column::sortOn($column, 'desc', $callback));
+        return $this->orderBy(Query\Ordering\Column::sortOn($column, SortDirection::Descending, $callback));
     }
 
     /**
@@ -313,15 +309,19 @@ class Statement
     }
 
     /**
-     * Executes the prepared Statement on the {@link TabularDataReader} object.
+     * Executes the prepared Statement on the {@link TabularData} object.
      *
      * @param array<string> $header an optional header to use instead of the tabular data header
      *
      * @throws InvalidArgument
      * @throws SyntaxError
      */
-    public function process(TabularDataReader $tabular_data, array $header = []): TabularDataReader
+    public function process(TabularData|TabularDataProvider $tabular_data, array $header = []): TabularDataReader
     {
+        if ($tabular_data instanceof TabularDataProvider) {
+            $tabular_data = $tabular_data->getTabularData();
+        }
+
         if ([] === $header) {
             $header = $tabular_data->getHeader();
         }
@@ -336,10 +336,16 @@ class Statement
         }
 
         if (0 !== $this->offset || -1 !== $this->limit) {
-            $iterator = Query\Limit::new($this->offset, $this->limit)->slice($iterator);
+            $iterator = (new Query\Limit($this->offset, $this->limit))->slice($iterator);
         }
 
-        return (new ResultSet($iterator, $header))->select(...$this->select);
+        $iterator = new ResultSet($iterator, $header);
+
+        return match ($this->select_mode) {
+            self::COLUMN_EXCLUDE => $iterator->selectAllExcept(...$this->select),
+            self::COLUMN_INCLUDE => $iterator->select(...$this->select),
+            default => $iterator,
+        };
     }
 
     /**
@@ -349,7 +355,7 @@ class Statement
      *
      * @throws SyntaxError
      * @see Statement::process()
-     * @deprecated Since version 9.16.0
+     * @deprecated Since version 9.16.0, this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead
      */
     #[Deprecated(message:'this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead', since:'league/csv:9.16.0')]
     protected function applySelect(Iterator $records, array $recordsHeader, array $select): TabularDataReader
@@ -397,7 +403,7 @@ class Statement
      * DEPRECATION WARNING! This method will be removed in the next major point release.
      *
      * @see Statement::applyFilter()
-     * @deprecated Since version 9.15.0
+     * @deprecated Since version 9.15.0, this method no longer affects on the outcome of the class, use League\Csv\Statement::applyFilter() instead
      * @codeCoverageIgnore
      */
     #[Deprecated(message:'this method no longer affects on the outcome of the class, use League\Csv\Statement::applyFilter() instead', since:'league/csv:9.15.0')]
@@ -412,7 +418,7 @@ class Statement
      * DEPRECATION WARNING! This method will be removed in the next major point release.
      *
      * @see Statement::process()
-     * @deprecated Since version 9.16.0
+     * @deprecated Since version 9.16.0, this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead
      * @codeCoverageIgnore
      */
     #[Deprecated(message:'this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead', since:'league/csv:9.16.0')]
@@ -437,7 +443,7 @@ class Statement
      * DEPRECATION WARNING! This method will be removed in the next major point release.
      *
      * @see Statement::process()
-     * @deprecated Since version 9.16.0
+     * @deprecated Since version 9.16.0, this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead
      * @codeCoverageIgnore
      */
     #[Deprecated(message:'this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead', since:'league/csv:9.16.0')]
@@ -457,21 +463,45 @@ class Statement
             return $cmp ?? 0;
         };
 
-        $class = new class () extends ArrayIterator {
-            public function seek(int $offset): void
-            {
-                try {
-                    parent::seek($offset);
-                } catch (OutOfBoundsException) {
-                    return;
-                }
-            }
-        };
+        /** @var array<array-key, array<string|null>> $arr */
+        $arr = [...$iterator];
+        uasort($arr, $compare);
 
-        /** @var ArrayIterator<array-key, array<string|null>> $it */
-        $it = new $class([...$iterator]);
-        $it->uasort($compare);
+        return new ArrayIterator($arr);
+    }
 
-        return $it;
+
+    /**
+     * DEPRECATION WARNING! This method will be removed in the next major point release.
+     *
+     * @param ?callable(array, array-key): bool $where , Deprecated argument use Statement::where instead
+     * @param int $offset, Deprecated argument use Statement::offset instead
+     * @param int $limit, Deprecated argument use Statement::limit instead
+     *
+     * @throws Exception
+     * @throws InvalidArgument
+     * @throws ReflectionException
+     *
+     * @see Statement::__construct()
+     * @deprecated Since version 9.22.0, use League\Csv\Statement::__construct() instead
+     * @codeCoverageIgnore
+     */
+    #[Deprecated(message:'use League\Csv\Statement::__construct() instead', since:'league/csv:9.22.0')]
+    public static function create(?callable $where = null, int $offset = 0, int $limit = -1): self
+    {
+        $stmt = new self();
+        if (null !== $where) {
+            $stmt = $stmt->where($where);
+        }
+
+        if (0 !== $offset) {
+            $stmt = $stmt->offset($offset);
+        }
+
+        if (-1 !== $limit) {
+            $stmt = $stmt->limit($limit);
+        }
+
+        return $stmt;
     }
 }

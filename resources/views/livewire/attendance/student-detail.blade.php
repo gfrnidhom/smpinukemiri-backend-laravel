@@ -1,0 +1,234 @@
+<div class="space-y-6">
+    @php
+        $heatmap = $this->heatmap;
+        $stats = $heatmap['stats'];
+        $months = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+    @endphp
+
+    {{-- Breadcrumb & Actions --}}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm text-zinc-500">
+            <a href="{{ route('attendance.students') }}" wire:navigate class="hover:text-zinc-900">Data Siswa</a>
+            <span>/</span>
+            <span class="font-medium text-zinc-900">{{ $student->full_name }}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('attendance.check', ['student' => $student->id]) }}" wire:navigate class="shadcn-btn-outline h-8 px-3 text-xs">
+                Buka Cek Absensi
+            </a>
+            <a href="{{ route('attendance.student-pdf', ['student' => $student->id, 'year' => $selectedYear]) }}" target="_blank" class="shadcn-btn-primary h-8 px-3 text-xs">
+                Cetak PDF Rekap
+            </a>
+        </div>
+    </div>
+
+    {{-- Biodata Card --}}
+    <div class="shadcn-card p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-zinc-100">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-blue-500/20 shrink-0">
+                    {{ strtoupper(substr($student->first_name, 0, 1) . substr((string) $student->last_name, 0, 1)) }}
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-xl font-semibold text-zinc-900">{{ $student->full_name }}</h2>
+                        <span class="shadcn-badge {{ $student->status === 'active' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700' }}">
+                            {{ $student->status === 'active' ? 'Aktif' : 'Tidak Aktif' }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-zinc-500 mt-0.5">
+                        NIS: <strong class="text-zinc-800">{{ $student->nis }}</strong>
+                        &bull; Kelas: <strong class="text-zinc-800">{{ $student->classes?->name ?? '-' }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <select wire:model.live="selectedRange" class="shadcn-select w-36 h-8 text-xs">
+                    <option value="year">1 Tahun Penuh</option>
+                    <option value="6months">6 Bulan Terakhir</option>
+                    <option value="90days">90 Hari Terakhir</option>
+                </select>
+                @if($selectedRange === 'year')
+                    <select wire:model.live="selectedYear" class="shadcn-select w-28 h-8 text-xs">
+                        @foreach($this->availableYears as $yr)
+                            <option value="{{ $yr }}">{{ $yr }}</option>
+                        @endforeach
+                    </select>
+                @endif
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-5 text-sm items-center">
+            <div>
+                <p class="text-xs text-zinc-400">Jenis Kelamin</p>
+                <p class="font-medium text-zinc-900 mt-0.5">{{ $student->gender === 'male' ? 'Laki-Laki' : ($student->gender === 'female' ? 'Perempuan' : '-') }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-zinc-400">Tanggal Lahir</p>
+                <p class="font-medium text-zinc-900 mt-0.5">{{ $student->date_of_birth ? $student->date_of_birth->translatedFormat('d F Y') : '-' }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-zinc-400">Nomor HP / WA</p>
+                <p class="font-medium text-zinc-900 mt-0.5">{{ $student->phone ?: '-' }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-zinc-400">Email</p>
+                <p class="font-medium text-zinc-900 mt-0.5">{{ $student->email ?: '-' }}</p>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                <div class="p-1.5 rounded-lg bg-white border border-slate-200 shrink-0" wire:key="detail-qr-{{ $student->qr_token }}">
+                    <canvas
+                        x-data
+                        x-init="renderStudentDetailQr($el, '{{ $student->qr_token }}')"
+                        width="64"
+                        height="64"
+                        class="block"
+                    ></canvas>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-slate-800">QR ID Card</p>
+                    <p class="text-[10px] font-mono text-slate-400 truncate">{{ $student->qr_token }}</p>
+                    <div class="mt-1 flex items-center gap-2">
+                        <a href="{{ route('attendance.id-cards', ['search' => $student->nis]) }}" wire:navigate class="text-[10px] font-semibold text-blue-600 hover:underline">Cetak</a>
+                        <button type="button" wire:click="regenerateQr" class="text-[10px] text-slate-500 hover:text-slate-800">Reset</button>
+                    </div>
+                </div>
+            </div>
+            @if($student->address)
+                <div class="sm:col-span-2 lg:col-span-5">
+                    <p class="text-xs text-zinc-400">Alamat</p>
+                    <div class="text-sm text-zinc-700 mt-0.5">{!! $student->address !!}</div>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    @once
+        <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+        <script>
+            function renderStudentDetailQr(canvas, text) {
+                const draw = () => {
+                    if (typeof QRCode !== 'undefined' && canvas) {
+                        QRCode.toCanvas(canvas, text, { width: 64, margin: 1 });
+                    } else {
+                        setTimeout(draw, 120);
+                    }
+                };
+                draw();
+            }
+        </script>
+    @endonce
+
+    {{-- 7 Attendance Stat Cards --}}
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div class="shadcn-card p-4">
+            <p class="text-xs text-zinc-500">Kehadiran</p>
+            <p class="text-2xl font-bold mt-1 {{ $stats['percentage'] >= 85 ? 'text-emerald-600' : ($stats['percentage'] >= 70 ? 'text-amber-600' : 'text-rose-600') }}">
+                {{ $stats['percentage'] }}%
+            </p>
+            <p class="text-[11px] text-zinc-400">{{ $stats['total'] }} hari</p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <p class="text-xs text-emerald-700">Hadir</p>
+            <p class="text-2xl font-bold text-emerald-700 mt-1">{{ $stats['hadir'] }}</p>
+        </div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+            <p class="text-xs text-amber-700">Terlambat</p>
+            <p class="text-2xl font-bold text-amber-700 mt-1">{{ $stats['terlambat'] }}</p>
+        </div>
+        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+            <p class="text-xs text-blue-700">Izin</p>
+            <p class="text-2xl font-bold text-blue-700 mt-1">{{ $stats['izin'] }}</p>
+        </div>
+        <div class="rounded-xl border border-violet-200 bg-violet-50/70 p-4">
+            <p class="text-xs text-violet-700">Sakit</p>
+            <p class="text-2xl font-bold text-violet-700 mt-1">{{ $stats['sakit'] }}</p>
+        </div>
+        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+            <p class="text-xs text-rose-700">Alpha</p>
+            <p class="text-2xl font-bold text-rose-700 mt-1">{{ $stats['alpha'] }}</p>
+        </div>
+        <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-4">
+            <p class="text-xs text-orange-700">Streak Hadir</p>
+            <p class="text-2xl font-bold text-orange-700 mt-1">{{ $stats['current_streak'] }}</p>
+            <p class="text-[11px] text-orange-600/80">Maks: {{ $stats['longest_streak'] }} hr</p>
+        </div>
+    </div>
+
+    {{-- Heatmap Per Date --}}
+    <x-attendance-heatmap
+        :heatmap="$heatmap"
+        :title="'Indikator Absensi Per Tanggal — ' . $student->full_name"
+        :subtitle="'Periode ' . \Carbon\Carbon::parse($heatmap['startDate'])->translatedFormat('d M Y') . ' s/d ' . \Carbon\Carbon::parse($heatmap['endDate'])->translatedFormat('d M Y')"
+        theme="vivid"
+    />
+
+    {{-- History Table --}}
+    <div class="shadcn-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm font-semibold text-zinc-900">Riwayat Absensi Siswa</h3>
+            <div class="flex items-center gap-2">
+                <select wire:model.live="filterMonth" class="shadcn-select h-8 text-xs w-36">
+                    <option value="">Semua Bulan</option>
+                    @foreach($months as $mNum => $mName)
+                        <option value="{{ $mNum }}">{{ $mName }}</option>
+                    @endforeach
+                </select>
+                <select wire:model.live="filterStatus" class="shadcn-select h-8 text-xs w-32">
+                    <option value="">Semua Status</option>
+                    @foreach(\App\Models\StudentAttendance::statusOptions() as $stKey => $stLabel)
+                        <option value="{{ $stKey }}">{{ $stLabel }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        @if($this->history->isEmpty())
+            <div class="p-10 text-center text-sm text-zinc-500">
+                Belum ada riwayat absensi pada filter ini.
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-zinc-50 text-xs text-zinc-500 border-b border-zinc-200">
+                        <tr>
+                            <th class="px-5 py-3 font-medium">Tanggal</th>
+                            <th class="px-5 py-3 font-medium">Status</th>
+                            <th class="px-5 py-3 font-medium">Jam Masuk</th>
+                            <th class="px-5 py-3 font-medium">Jam Pulang</th>
+                            <th class="px-5 py-3 font-medium">Keterangan</th>
+                            <th class="px-5 py-3 font-medium">Pencatat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        @foreach($this->history as $rec)
+                            @php
+                                $badgeStyle = match($rec->status) {
+                                    'hadir' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                                    'terlambat' => 'border-amber-200 bg-amber-50 text-amber-700',
+                                    'izin' => 'border-blue-200 bg-blue-50 text-blue-700',
+                                    'sakit' => 'border-violet-200 bg-violet-50 text-violet-700',
+                                    'alpha' => 'border-rose-200 bg-rose-50 text-rose-700',
+                                    default => 'border-zinc-200 bg-zinc-50 text-zinc-700',
+                                };
+                            @endphp
+                            <tr class="hover:bg-zinc-50/70">
+                                <td class="px-5 py-3 font-medium text-zinc-900">{{ $rec->attendance_date->translatedFormat('l, d M Y') }}</td>
+                                <td class="px-5 py-3"><span class="shadcn-badge {{ $badgeStyle }}">{{ $rec->status_label }}</span></td>
+                                <td class="px-5 py-3 text-xs text-zinc-600">{{ $rec->check_in_time ? substr((string) $rec->check_in_time, 0, 5) : '-' }}</td>
+                                <td class="px-5 py-3 text-xs text-zinc-600">{{ $rec->check_out_time ? substr((string) $rec->check_out_time, 0, 5) : '-' }}</td>
+                                <td class="px-5 py-3 text-xs text-zinc-600">{{ $rec->note ?: '-' }}</td>
+                                <td class="px-5 py-3 text-xs text-zinc-400">{{ $rec->recorder?->name ?? '-' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>

@@ -78,11 +78,13 @@ class PhpExecutableFinder
             $dirs[] = $herdPath.\DIRECTORY_SEPARATOR.'bin';
         }
 
-        return $this->executableFinder->find('php', false, $dirs);
+        return $this->executableFinder->find('php', null, $dirs) ?? false;
     }
 
     /**
      * Finds the PHP executable arguments.
+     *
+     * @return list<non-empty-string>
      */
     public function findArguments(): array
     {

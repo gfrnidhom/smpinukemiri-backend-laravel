@@ -1,3 +1,65 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 220 20% 97%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --border: 214 32% 91%;
+        --primary: 221 83% 53%;
+        --radius: 1rem;
+    }
+
+    body {
+        @apply bg-[#F7F8FA] text-slate-900 antialiased selection:bg-blue-600 selection:text-white;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+}
+
+@layer components {
+    .shadcn-card {
+        @apply rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.03)];
+    }
+
+    .shadcn-input {
+        @apply flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm transition-all placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .shadcn-select {
+        @apply flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm transition-all focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .shadcn-btn {
+        @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2;
+    }
+
+    .shadcn-btn-primary {
+        @apply shadcn-btn bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700 active:scale-[0.99];
+    }
+
+    .shadcn-btn-pill {
+        @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all h-9 px-4 bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700;
+    }
+
+    .shadcn-btn-outline {
+        @apply shadcn-btn border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300;
+    }
+
+    .shadcn-btn-secondary {
+        @apply shadcn-btn bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900;
+    }
+
+    .shadcn-btn-success {
+        @apply shadcn-btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+    }
+
+    .shadcn-btn-danger {
+        @apply shadcn-btn bg-rose-600 text-white shadow-sm hover:bg-rose-700;
+    }
+
+    .shadcn-badge {
+        @apply inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium transition-colors;
+    }
+}

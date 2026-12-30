@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Teacher;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class TeacherSeeder extends Seeder
 {
@@ -13,7 +12,7 @@ class TeacherSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('teachers')->insert([
+        $teachers = [
             [
                 'first_name' => 'Budi',
                 'last_name' => 'Santoso',
@@ -32,8 +31,6 @@ class TeacherSeeder extends Seeder
                 'employment_status' => 'Permanent',
                 'status' => 'active',
                 'image' => 'budi_santoso.jpg',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'first_name' => 'Siti',
@@ -53,9 +50,14 @@ class TeacherSeeder extends Seeder
                 'employment_status' => 'Permanent',
                 'status' => 'active',
                 'image' => 'siti_rahayu.jpg',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
-        ]);
+            ],
+        ];
+
+        foreach ($teachers as $data) {
+            Teacher::updateOrCreate(
+                ['email' => $data['email']],
+                $data
+            );
+        }
     }
 }

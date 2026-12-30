@@ -38,6 +38,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
     private bool $isNotCacheableResponseEmbedded = false;
     private int $age = 0;
     private \DateTimeInterface|false|null $lastModified = null;
+    private array $vary = [];
     private array $flagDirectives = [
         'no-cache' => null,
         'no-store' => null,
@@ -57,6 +58,12 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
     public function add(Response $response): void
     {
         ++$this->embeddedResponses;
+
+        foreach ($response->getVary() as $name) {
+            if ('' !== $name) {
+                $this->vary += [strtolower($name) => $name];
+            }
+        }
 
         foreach (self::OVERRIDE_DIRECTIVES as $directive) {
             if ($response->headers->hasCacheControlDirective($directive)) {
@@ -124,6 +131,13 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
 
         $response->headers->set('Age', $this->age);
 
+        // The final response varies on every header that one of the embedded responses varies on.
+        if (isset($this->vary['*'])) {
+            $response->setVary('*');
+        } elseif ($vary = array_diff_key($this->vary, array_change_key_case(array_flip($response->getVary())))) {
+            $response->setVary(implode(', ', $vary), false);
+        }
+
         if ($this->isNotCacheableResponseEmbedded) {
             $response->setLastModified(null);
 
@@ -185,7 +199,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
 
         // Etag headers cannot be merged, they render the response uncacheable
         // by default (except if the response also has max-age etc.).
-        if (null === $response->getEtag() && \in_array($response->getStatusCode(), [200, 203, 300, 301, 410])) {
+        if (null === $response->getEtag() && \in_array($response->getStatusCode(), [200, 203, 300, 301, 410], true)) {
             return false;
         }
 
@@ -222,7 +236,7 @@ class ResponseCacheStrategy implements ResponseCacheStrategyInterface
         }
 
         if (false !== $this->ageDirectives[$directive]) {
-            $value = min($value ?? PHP_INT_MAX, $expires ?? PHP_INT_MAX);
+            $value = min($value ?? \PHP_INT_MAX, $expires ?? \PHP_INT_MAX);
             $value -= $age;
             $this->ageDirectives[$directive] = null !== $this->ageDirectives[$directive] ? min($this->ageDirectives[$directive], $value) : $value;
         }

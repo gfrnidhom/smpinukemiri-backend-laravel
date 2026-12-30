@@ -1,14 +1,6 @@
 ---
 title: Custom layouts
 ---
-import LaracastsBanner from "@components/LaracastsBanner.astro"
-
-<LaracastsBanner
-    title="Build a Custom Form Layout"
-    description="Watch the Build Advanced Components for Filament series on Laracasts - it will teach you how to build components, and you'll get to know all the internal tools to help you."
-    url="https://laracasts.com/series/build-advanced-components-for-filament/episodes/7"
-    series="building-advanced-components"
-/>
 
 ## View components
 
@@ -71,3 +63,7 @@ Inside your view, you may access the Eloquent record using the `$getRecord()` fu
     {{ $getRecord()->name }}
 </div>
 ```
+
+## Accessing the current operation
+
+Inside your view, you can read the component's form operation using `$getContainer()->getOperation()`, usually `create`, `edit` or `view` in a panel resource. [Action modal forms](../../actions/modals#using-the-current-operation-in-a-modal-form) use action names such as `edit` or `manage.edit` instead.

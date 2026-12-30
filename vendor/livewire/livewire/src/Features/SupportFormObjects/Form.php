@@ -81,7 +81,7 @@ class Form implements Arrayable
 
     public function resetErrorBag($field = null)
     {
-        $fields = (array) $field;
+        $fields = (array) ($field ?: '*');
 
         foreach ($fields as $idx => $field) {
             $fields[$idx] = $this->propertyName . '.' . $field;
@@ -159,13 +159,17 @@ class Form implements Arrayable
         }
     }
 
-    protected function resetExcept(...$properties)
+    public function resetExcept(...$properties)
     {
         if (count($properties) && is_array($properties[0])) {
             $properties = $properties[0];
         }
 
         $keysToReset = array_diff(array_keys($this->all()), $properties);
+
+        if($keysToReset === []) {
+            return;
+        }
 
         $this->reset($keysToReset);
     }
