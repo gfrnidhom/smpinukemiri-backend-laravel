@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     {
         App::setLocale('id');
         Carbon::setLocale('id');
+        date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
 
         Gate::policy(StudentAttendance::class, StudentAttendancePolicy::class);
 

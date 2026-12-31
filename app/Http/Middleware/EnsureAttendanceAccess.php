@@ -12,15 +12,19 @@ class EnsureAttendanceAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $loginRoute = $request->is('scanner', 'scanner/*')
+            ? 'attendance.pwa.login'
+            : 'attendance.login';
+
         if (! Auth::check()) {
-            return redirect()->route('attendance.login');
+            return redirect()->route($loginRoute);
         }
 
         if (! Gate::allows('access-attendance-portal')) {
             if (Auth::user()->isTeacher() || Auth::user()->isHomeroom()) {
                 Auth::logout();
 
-                return redirect()->route('attendance.login');
+                return redirect()->route($loginRoute);
             }
 
             abort(403, 'Anda tidak memiliki akses ke Portal Absensi Siswa.');

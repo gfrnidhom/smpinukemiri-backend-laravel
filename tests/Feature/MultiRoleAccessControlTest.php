@@ -27,6 +27,7 @@ it('blocks regular users (PPDB) from all /absensi and /admin routes with 403', f
     $this->actingAs($user);
 
     $this->get(route('attendance.dashboard'))->assertForbidden();
+    $this->get(route('attendance.pwa'))->assertForbidden();
     $this->get(route('attendance.scan'))->assertForbidden();
     $this->get(route('attendance.input'))->assertForbidden();
     $this->get(route('attendance.report'))->assertForbidden();
@@ -42,6 +43,7 @@ it('restricts teacher (Guru) to operational attendance pages and blocks reports,
 
     // Allowed operational pages
     $this->get(route('attendance.dashboard'))->assertOk();
+    $this->get(route('attendance.pwa'))->assertOk()->assertSee('Scanner Absensi');
     $this->get(route('attendance.scan'))->assertOk();
     $this->get(route('attendance.input'))->assertOk();
     $this->get(route('attendance.check'))->assertOk();
@@ -70,6 +72,7 @@ it('allows wali_kelas reports, ID cards, and auto-alpha, but blocks class promot
 
     // Allowed for Wali Kelas
     $this->get(route('attendance.dashboard'))->assertOk();
+    $this->get(route('attendance.pwa'))->assertOk()->assertSee('Scanner Absensi');
     $this->get(route('attendance.scan'))->assertOk();
     $this->get(route('attendance.input'))->assertOk();
     $this->get(route('attendance.report'))->assertOk();
@@ -91,4 +94,24 @@ it('grants full access to admin across all attendance, promotion, resource, and 
     $this->get(route('attendance.promotion'))->assertOk();
     $this->get(route('admin.resource', ['resource' => 'students']))->assertOk();
     $this->get(route('admin.settings', ['section' => 'attendance']))->assertOk();
+});
+
+it('redirects guests from /scanner to /scanner/login and allows teacher login straight to /scanner', function () {
+    $this->get(route('attendance.pwa'))->assertRedirect(route('attendance.pwa.login'));
+    $this->get(route('attendance.pwa.login'))->assertOk()->assertSee('Scanner Absensi QR');
+
+    $teacher = User::factory()->create([
+        'username' => '198801012015011001',
+        'email' => 'guru.pwa@sekolah.sch.id',
+        'password' => bcrypt('rahasia123'),
+        'role' => User::ROLE_TEACHER,
+    ]);
+
+    Livewire::test(\App\Livewire\Attendance\PwaLogin::class)
+        ->set('login', '198801012015011001')
+        ->set('password', 'rahasia123')
+        ->call('authenticate')
+        ->assertRedirect(route('attendance.pwa'));
+
+    expect(auth()->id())->toBe($teacher->id);
 });

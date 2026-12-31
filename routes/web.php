@@ -9,6 +9,8 @@ use App\Livewire\Attendance\ClassPromotion as AttendanceClassPromotion;
 use App\Livewire\Attendance\Dashboard as AttendanceDashboard;
 use App\Livewire\Attendance\DailyInput as AttendanceDailyInput;
 use App\Livewire\Attendance\Login as AttendanceLogin;
+use App\Livewire\Attendance\PwaLogin as AttendancePwaLogin;
+use App\Livewire\Attendance\PwaScanner as AttendancePwaScanner;
 use App\Livewire\Attendance\Report as AttendanceReport;
 use App\Livewire\Attendance\ScanQr as AttendanceScanQr;
 use App\Livewire\Attendance\StudentCheck as AttendanceStudentCheck;
@@ -90,6 +92,22 @@ Route::prefix('admin')->group(function () {
         Route::get('/settings/{section?}', AdminSettingsManager::class)
             ->middleware('can:manage-settings')
             ->name('admin.settings');
+    });
+});
+
+// Dedicated Modern Frontend PWA Scanner App (Mobile-First, Tanpa Sidebar Admin)
+Route::prefix('scanner')->group(function () {
+    Route::get('/login', AttendancePwaLogin::class)->name('attendance.pwa.login');
+
+    Route::middleware(EnsureAttendanceAccess::class)->group(function () {
+        Route::get('/', AttendancePwaScanner::class)->name('attendance.pwa');
+        Route::post('/logout', function (\Illuminate\Http\Request $request) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('attendance.pwa.login');
+        })->name('attendance.pwa.logout');
     });
 });
 

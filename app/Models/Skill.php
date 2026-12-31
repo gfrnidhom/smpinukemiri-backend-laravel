@@ -17,6 +17,11 @@ class Skill extends Model
         'image',
     ];
 
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class, 'program_id');
+    }
+
     public function programs(): BelongsTo
     {
         return $this->belongsTo(Program::class, 'program_id');

@@ -1,0 +1,26 @@
+{
+    "name": "Scanner Absensi SMP Islam Nurul Ulum Kemiri",
+    "short_name": "Scanner NU",
+    "description": "Aplikasi khusus scan QR Code kehadiran siswa SMP Islam Nurul Ulum Kemiri",
+    "start_url": "/scanner",
+    "scope": "/scanner",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#f3f7f5",
+    "theme_color": "#046c38",
+    "lang": "id",
+    "icons": [
+        {
+            "src": "/frontend/img/logo_smp.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/frontend/img/logo_smp.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

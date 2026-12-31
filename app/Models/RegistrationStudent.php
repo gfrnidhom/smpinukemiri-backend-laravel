@@ -48,6 +48,11 @@ class RegistrationStudent extends Model
         return $this->belongsTo(EnrollmentPeriod::class, 'enrollment_period_id' , 'id');
     }
 
+    public function enrollments()
+    {
+        return $this->belongsTo(EnrollmentPeriod::class, 'enrollment_period_id', 'id');
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id' , 'id');
@@ -58,7 +63,17 @@ class RegistrationStudent extends Model
         return $this->hasOne(ParentStudent::class);
     }
 
+    public function parents()
+    {
+        return $this->hasOne(ParentStudent::class);
+    }
+
     public function document()
+    {
+        return $this->hasOne(Document::class);
+    }
+
+    public function documents()
     {
         return $this->hasOne(Document::class);
     }
