@@ -36,74 +36,93 @@
         $filledSegments = (int) round(($gaugeRate / 100) * $totalSegments);
     @endphp
 
-    {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    {{-- Neobank-Style Page Header --}}
+    @php
+        $userFirst = explode(' ', trim(auth()->user()?->name ?? 'Admin'))[0];
+        $hr = (int) now()->format('H');
+        $greet = $hr < 11 ? 'Selamat pagi' : ($hr < 15 ? 'Selamat siang' : ($hr < 18 ? 'Selamat sore' : 'Selamat malam'));
+    @endphp
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-xl font-semibold tracking-[-0.02em] text-slate-950">Ringkasan Absensi</h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Periode {{ now()->startOfMonth()->locale('id')->translatedFormat('d F') }} – {{ now()->endOfMonth()->locale('id')->translatedFormat('d F Y') }}
+            <h1 class="text-2xl font-bold tracking-tight text-zinc-900">{{ $greet }}, {{ $userFirst }}</h1>
+            <p class="text-xs text-zinc-400 mt-0.5">
+                Ringkasan Absensi &middot; {{ now()->startOfMonth()->locale('id')->translatedFormat('d F') }} – {{ now()->endOfMonth()->locale('id')->translatedFormat('d F Y') }}
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <select wire:model.live="filterClassId" class="shadcn-select w-40 h-9 text-xs">
+            <select wire:model.live="filterClassId" class="shadcn-select w-44 h-10 text-xs bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                 <option value="">Semua Kelas</option>
                 @foreach($this->classesList as $class)
                     <option value="{{ $class->id }}">{{ $class->name }}</option>
                 @endforeach
             </select>
-            <a href="{{ route('attendance.report') }}" wire:navigate class="shadcn-btn-outline h-9 text-xs">
-                Laporan
-            </a>
-            <a href="{{ route('attendance.scan') }}" wire:navigate class="shadcn-btn-accent h-9 text-xs">
+            @can('view-attendance-reports')
+                <a href="{{ route('attendance.report') }}" wire:navigate class="shadcn-btn-outline h-10 text-xs">
+                    Laporan
+                </a>
+            @endcan
+            <a href="{{ route('attendance.scan') }}" wire:navigate class="shadcn-btn-primary h-10 text-xs">
                 Scan QR Absen
             </a>
         </div>
     </div>
 
-    {{-- Unified 4-Column KPI Strip (Clean, Zero Rainbow Clutter) --}}
-    <div class="shadcn-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
-        <div class="p-5">
+    {{-- Neobank-Style 4-Card KPI Grid (Lime + Charcoal + Clean White) --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {{-- Card 1: Fresh Lime Highlight --}}
+        <div class="rounded-[26px] bg-[#BEF264] text-zinc-900 p-5 flex flex-col justify-between shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Hadir Hari Ini</span>
-                <span class="num text-xs font-semibold text-emerald-600">{{ $m['today_rate'] }}%</span>
+                <span class="text-xs font-semibold text-zinc-800">Hadir Hari Ini</span>
+                <span class="num inline-flex items-center rounded-full bg-zinc-900 text-[#BEF264] px-2.5 py-0.5 text-[11px] font-bold">{{ $m['today_rate'] }}%</span>
             </div>
-            <p class="num mt-2 text-2xl font-semibold tracking-tight text-slate-950">
-                {{ number_format($m['today_present']) }}
-                <span class="text-sm font-normal text-slate-400">/ {{ number_format($m['today_total']) }}</span>
-            </p>
-            <p class="mt-1 text-[11px] text-slate-400">Dari {{ number_format($m['total_students']) }} siswa aktif</p>
+            <div class="mt-4">
+                <p class="num text-3xl font-extrabold tracking-tight text-zinc-900">
+                    {{ number_format($m['today_present']) }}
+                    <span class="text-sm font-semibold text-zinc-700">/ {{ number_format($m['today_total']) }}</span>
+                </p>
+                <p class="mt-1 text-[11px] font-medium text-zinc-700">Dari {{ number_format($m['total_students']) }} siswa aktif</p>
+            </div>
         </div>
 
-        <div class="p-5">
+        {{-- Card 2: Charcoal Matte Highlight --}}
+        <div class="rounded-[26px] bg-[#18181B] text-white p-5 flex flex-col justify-between shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Rata-rata Bulan Ini</span>
-                <span class="text-[11px] text-slate-400">{{ now()->locale('id')->translatedFormat('F Y') }}</span>
+                <span class="text-xs font-medium text-zinc-400">Rata-rata Bulan Ini</span>
+                <span class="text-[11px] font-semibold text-[#BEF264]">{{ now()->locale('id')->translatedFormat('F Y') }}</span>
             </div>
-            <p class="num mt-2 text-2xl font-semibold tracking-tight text-slate-950">{{ $m['month_rate'] }}%</p>
-            <p class="mt-1 text-[11px] text-slate-400">
-                {{ number_format($m['month_hadir']) }} hadir &middot; {{ number_format($m['month_terlambat']) }} terlambat
-            </p>
+            <div class="mt-4">
+                <p class="num text-3xl font-extrabold tracking-tight text-white">{{ $m['month_rate'] }}%</p>
+                <p class="mt-1 text-[11px] text-zinc-400">
+                    {{ number_format($m['month_hadir']) }} hadir &middot; {{ number_format($m['month_terlambat']) }} terlambat
+                </p>
+            </div>
         </div>
 
-        <div class="p-5">
+        {{-- Card 3: Pure White --}}
+        <div class="shadcn-card p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Izin &amp; Sakit</span>
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span class="text-xs font-medium text-zinc-400">Izin &amp; Sakit</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
             </div>
-            <p class="num mt-2 text-2xl font-semibold tracking-tight text-slate-950">{{ number_format($m['month_izin'] + $m['month_sakit']) }}</p>
-            <p class="mt-1 text-[11px] text-slate-400">{{ number_format($m['month_izin']) }} izin &middot; {{ number_format($m['month_sakit']) }} sakit</p>
+            <div class="mt-4">
+                <p class="num text-3xl font-extrabold tracking-tight text-zinc-900">{{ number_format($m['month_izin'] + $m['month_sakit']) }}</p>
+                <p class="mt-1 text-[11px] text-zinc-400">{{ number_format($m['month_izin']) }} izin &middot; {{ number_format($m['month_sakit']) }} sakit</p>
+            </div>
         </div>
 
-        <div class="p-5">
+        {{-- Card 4: Pure White --}}
+        <div class="shadcn-card p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Tanpa Keterangan (Alpha)</span>
-                <span class="w-2 h-2 rounded-full {{ $m['month_alpha'] > 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                <span class="text-xs font-medium text-zinc-400">Tanpa Keterangan (Alpha)</span>
+                <span class="w-2.5 h-2.5 rounded-full {{ $m['month_alpha'] > 0 ? 'bg-rose-500' : 'bg-[#84CC16]' }}"></span>
             </div>
-            <p class="num mt-2 text-2xl font-semibold tracking-tight {{ $m['month_alpha'] > 0 ? 'text-rose-600' : 'text-slate-950' }}">
-                {{ number_format($m['month_alpha']) }}
-            </p>
-            <p class="mt-1 text-[11px] text-slate-400">Catatan alpha bulan berjalan</p>
+            <div class="mt-4">
+                <p class="num text-3xl font-extrabold tracking-tight {{ $m['month_alpha'] > 0 ? 'text-rose-600' : 'text-zinc-900' }}">
+                    {{ number_format($m['month_alpha']) }}
+                </p>
+                <p class="mt-1 text-[11px] text-zinc-400">Catatan alpha bulan berjalan</p>
+            </div>
         </div>
     </div>
 
@@ -121,16 +140,16 @@
             <svg viewBox="0 0 {{ $svgW }} {{ $svgH }}" class="w-full h-36 overflow-visible">
                 <defs>
                     <linearGradient id="cleanAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#046c38" stop-opacity="0.16" />
-                        <stop offset="100%" stop-color="#046c38" stop-opacity="0.0" />
+                        <stop offset="0%" stop-color="#84CC16" stop-opacity="0.24" />
+                        <stop offset="100%" stop-color="#84CC16" stop-opacity="0.0" />
                     </linearGradient>
                 </defs>
-                <line x1="{{ $padX }}" y1="{{ $padTop }}" x2="{{ $svgW - $padX }}" y2="{{ $padTop }}" stroke="#F1F5F9" stroke-width="1" />
-                <line x1="{{ $padX }}" y1="{{ round($padTop + $plotH / 2, 1) }}" x2="{{ $svgW - $padX }}" y2="{{ round($padTop + $plotH / 2, 1) }}" stroke="#F1F5F9" stroke-width="1" />
-                <line x1="{{ $padX }}" y1="{{ $baseY }}" x2="{{ $svgW - $padX }}" y2="{{ $baseY }}" stroke="#E2E8F0" stroke-width="1" />
-                <polyline fill="none" stroke="#CBD5E1" stroke-width="1.25" stroke-dasharray="3 3" points="{{ $polylineTotal }}" />
+                <line x1="{{ $padX }}" y1="{{ $padTop }}" x2="{{ $svgW - $padX }}" y2="{{ $padTop }}" stroke="#F4F4F5" stroke-width="1" />
+                <line x1="{{ $padX }}" y1="{{ round($padTop + $plotH / 2, 1) }}" x2="{{ $svgW - $padX }}" y2="{{ round($padTop + $plotH / 2, 1) }}" stroke="#F4F4F5" stroke-width="1" />
+                <line x1="{{ $padX }}" y1="{{ $baseY }}" x2="{{ $svgW - $padX }}" y2="{{ $baseY }}" stroke="#E4E4E7" stroke-width="1" />
+                <polyline fill="none" stroke="#D4D4D8" stroke-width="1.25" stroke-dasharray="3 3" points="{{ $polylineTotal }}" />
                 <polygon fill="url(#cleanAreaGrad)" points="{{ $areaPolygon }}" />
-                <polyline fill="none" stroke="#046c38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="{{ $polylinePresent }}" />
+                <polyline fill="none" stroke="#18181B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $polylinePresent }}" />
 
                 @if(count($days) > 0)
                     <text x="{{ $padX }}" y="{{ $svgH - 2 }}" font-size="10" fill="#94A3B8">{{ $days[0]['label'] }}</text>

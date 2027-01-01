@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Masuk Portal Absensi' }} — SMP Islam Nurul Ulum Kemiri</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <title>{{ $title ?? 'Masuk Portal Admin & Absensi' }} — SMP Islam Nurul Ulum Kemiri</title>
+    <link rel="icon" type="image/png" href="{{ asset('frontend/img/logo_smp.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css'])
     @livewireStyles
     <style>
-        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif; }
     </style>
 </head>
-<body class="h-full bg-[#F7FAF8] text-slate-900 flex items-center justify-center p-4">
+<body class="min-h-full bg-[#F4F5F7] text-zinc-900 flex items-center justify-center p-5">
     {{ $slot }}
     @livewireScripts
 </body>

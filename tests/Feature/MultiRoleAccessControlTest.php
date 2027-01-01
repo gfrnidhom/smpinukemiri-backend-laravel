@@ -88,7 +88,8 @@ it('grants full access to admin across all attendance, promotion, resource, and 
     $admin = User::factory()->create(['username' => 'admin_rbac', 'role' => User::ROLE_ADMIN]);
     $this->actingAs($admin);
 
-    $this->get(route('attendance.dashboard'))->assertOk();
+    $this->get(route('admin.dashboard'))->assertOk()->assertSee('Dashboard Website');
+    $this->get(route('attendance.dashboard'))->assertOk()->assertSee('Ringkasan Absensi');
     $this->get(route('attendance.report'))->assertOk();
     $this->get(route('attendance.id-cards'))->assertOk();
     $this->get(route('attendance.promotion'))->assertOk();

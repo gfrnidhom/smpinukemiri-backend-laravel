@@ -5,6 +5,7 @@ use App\Http\Controllers\Frontend\AboutController;
 use App\Http\Middleware\EnsureAttendanceAccess;
 use App\Livewire\Admin\ResourceManager as AdminResourceManager;
 use App\Livewire\Admin\SettingsManager as AdminSettingsManager;
+use App\Livewire\Admin\WebDashboard as AdminWebDashboard;
 use App\Livewire\Attendance\ClassPromotion as AttendanceClassPromotion;
 use App\Livewire\Attendance\Dashboard as AttendanceDashboard;
 use App\Livewire\Attendance\DailyInput as AttendanceDailyInput;
@@ -85,7 +86,7 @@ Route::prefix('admin')->group(function () {
     Route::get('/login', AttendanceLogin::class)->name('admin.login');
 
     Route::middleware(EnsureAttendanceAccess::class)->group(function () {
-        Route::get('/', AttendanceDashboard::class)->name('admin.dashboard');
+        Route::get('/', AdminWebDashboard::class)->name('admin.dashboard');
         Route::get('/manage/{resource}', AdminResourceManager::class)
             ->middleware('can:manage-admin-resources')
             ->name('admin.resource');

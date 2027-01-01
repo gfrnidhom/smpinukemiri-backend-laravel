@@ -14,7 +14,7 @@
         body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif; }
     </style>
 </head>
-<body class="h-full bg-[#F5F8F6] text-slate-900" x-data="{ sidebarOpen: false }">
+<body class="h-full bg-[#F4F5F7] text-zinc-900" x-data="{ sidebarOpen: false }">
     @php
         $user = auth()->user();
         $isAdmin = $user && $user->isAdmin();
@@ -32,20 +32,20 @@
              class="fixed inset-0 z-40 bg-slate-950/30 lg:hidden"
              style="display: none;"></div>
 
-        {{-- Modern Institutional Sidebar (Fixed/Sticky — Never Scrolls Away) --}}
+        {{-- Modern Neobank-Style Sidebar (Fixed/Sticky — Never Scrolls Away) --}}
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-[264px] h-screen bg-white border-r border-slate-200/75 flex flex-col transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0 shadow-[2px_0_16px_-12px_rgba(15,23,42,0.08)]"
+            class="fixed inset-y-0 left-0 z-50 w-[264px] h-screen bg-white border-r border-zinc-200/70 flex flex-col transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0"
         >
             {{-- Brand --}}
-            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-zinc-100 shrink-0">
                 <a href="{{ route('attendance.dashboard') }}" wire:navigate class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#046c38] text-amber-200 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-sm ring-2 ring-amber-300/40">
+                    <div class="w-9 h-9 rounded-2xl bg-[#18181B] text-[#BEF264] flex items-center justify-center font-extrabold text-xs tracking-tight">
                         SN
                     </div>
                     <div class="leading-tight">
-                        <p class="text-[13.5px] font-bold tracking-[-0.015em] text-slate-900">SMP NU Kemiri</p>
-                        <p class="text-[11px] font-medium text-emerald-700">Portal Admin &amp; Absensi</p>
+                        <p class="text-[13.5px] font-bold tracking-[-0.015em] text-zinc-900">SMP NU Kemiri</p>
+                        <p class="text-[11px] font-medium text-zinc-400">Portal Admin &amp; Absensi</p>
                     </div>
                 </a>
                 <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -58,18 +58,31 @@
             {{-- Navigation --}}
             <nav class="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
                 @php
-                    $isDashboard = request()->routeIs('attendance.dashboard') || request()->routeIs('admin.dashboard');
+                    $isWebDashboard = request()->routeIs('admin.dashboard');
+                    $isAttendanceDashboard = request()->routeIs('attendance.dashboard');
                     $isAbsensiGroup = request()->routeIs('attendance.scan') || request()->routeIs('attendance.input') || request()->routeIs('attendance.check') || request()->routeIs('attendance.report');
                     $isKesiswaanGroup = request()->routeIs('attendance.students*') || request()->routeIs('attendance.id-cards') || request()->routeIs('attendance.promotion');
                 @endphp
 
-                <a href="{{ route('attendance.dashboard') }}" wire:navigate
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors {{ $isDashboard ? 'bg-emerald-50 text-[#046c38] font-semibold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
-                    <svg class="w-4 h-4 shrink-0 {{ $isDashboard ? 'text-[#046c38]' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                    </svg>
-                    <span>Ringkasan</span>
-                </a>
+                <div class="space-y-1.5">
+                    @if($isAdmin)
+                        <a href="{{ route('admin.dashboard') }}" wire:navigate
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors {{ $isWebDashboard ? 'bg-[#18181B] text-white font-semibold' : 'text-zinc-600 font-medium hover:bg-[#F4F5F7] hover:text-zinc-900' }}">
+                            <svg class="w-4 h-4 shrink-0 {{ $isWebDashboard ? 'text-[#BEF264]' : 'text-zinc-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                            </svg>
+                            <span>Dashboard Website</span>
+                        </a>
+                    @endif
+
+                    <a href="{{ route('attendance.dashboard') }}" wire:navigate
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors {{ $isAttendanceDashboard ? 'bg-[#18181B] text-white font-semibold' : 'text-zinc-600 font-medium hover:bg-[#F4F5F7] hover:text-zinc-900' }}">
+                        <svg class="w-4 h-4 shrink-0 {{ $isAttendanceDashboard ? 'text-[#BEF264]' : 'text-zinc-400' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                        <span>Dashboard Absensi</span>
+                    </a>
+                </div>
 
                 {{-- Group: Absensi Siswa --}}
                 <div x-data="{ open: true }" class="pt-3 border-t border-slate-100">
@@ -239,58 +252,58 @@
 
         {{-- Right Area --}}
         <div class="flex-1 flex flex-col min-w-0">
-            {{-- Modern Sticky Topbar --}}
-            <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/75 px-5 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+            {{-- Clean Neobank Topbar --}}
+            <header class="h-16 bg-[#F4F5F7]/90 backdrop-blur-md border-b border-zinc-200/60 px-5 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
                 <div class="flex items-center gap-3 flex-1 max-w-md">
-                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-2 rounded-2xl bg-white text-zinc-700 shadow-xs">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
                     </button>
 
                     <form action="{{ route('attendance.students') }}" method="GET" class="relative hidden sm:block w-full">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
                         <input type="text"
                                name="search"
                                placeholder="Cari nama atau NIS siswa..."
-                               class="w-full h-9 pl-9 pr-3.5 rounded-xl border border-slate-200/90 bg-slate-50/80 text-xs text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-[#046c38] focus:ring-4 focus:ring-[#046c38]/10 focus:outline-none transition" />
+                               class="w-full h-10 pl-10 pr-4 rounded-full border border-transparent bg-white text-xs text-zinc-800 placeholder:text-zinc-400 shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:border-zinc-900 focus:outline-none transition" />
                     </form>
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                    <span class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1 text-[11.5px] font-medium text-slate-600">
+                    <span class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-zinc-600 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                         {{ now()->locale('id')->translatedFormat('l, d F Y') }}
                     </span>
 
-                    <a href="{{ route('home-dashboard') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#046c38] hover:border-emerald-200 hover:bg-emerald-50/50 transition">
+                    <a href="{{ route('home-dashboard') }}" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-900 hover:text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition">
                         Website
                     </a>
 
                     @if($user)
                         <div class="relative" x-data="{ menuOpen: false }">
                             <button type="button" @click="menuOpen = !menuOpen"
-                                    class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-transparent hover:border-slate-200 hover:bg-slate-50 transition">
-                                <div class="w-8 h-8 rounded-xl bg-[#046c38] text-amber-100 flex items-center justify-center text-[11px] font-bold shadow-xs">
+                                    class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:bg-zinc-50 transition">
+                                <div class="w-8 h-8 rounded-full bg-[#BEF264] text-zinc-900 flex items-center justify-center text-[11px] font-extrabold">
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
                                 </div>
                                 <div class="hidden sm:block text-left leading-tight">
-                                    <p class="text-xs font-semibold text-slate-800 max-w-[130px] truncate">{{ $user->name }}</p>
-                                    <p class="text-[10.5px] text-slate-400">{{ $user->role_label }}</p>
+                                    <p class="text-xs font-bold text-zinc-900 max-w-[130px] truncate">{{ $user->name }}</p>
+                                    <p class="text-[10px] text-zinc-400">{{ $user->role_label }}</p>
                                 </div>
                             </button>
 
                             <div x-show="menuOpen" @click.outside="menuOpen = false" x-transition
-                                 class="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 bg-white shadow-xl py-1.5 z-50"
+                                 class="absolute right-0 mt-2 w-52 rounded-3xl border border-zinc-100 bg-white shadow-xl py-2 z-50"
                                  style="display: none;">
-                                <div class="px-3.5 py-2.5 border-b border-slate-100">
-                                    <p class="text-xs font-bold text-slate-900 truncate">{{ $user->name }}</p>
-                                    <p class="text-[11px] text-slate-400 truncate">{{ $user->email }}</p>
+                                <div class="px-4 py-2.5 border-b border-zinc-100">
+                                    <p class="text-xs font-bold text-zinc-900 truncate">{{ $user->name }}</p>
+                                    <p class="text-[11px] text-zinc-400 truncate">{{ $user->email }}</p>
                                 </div>
-                                <form method="POST" action="{{ route('attendance.logout') }}" class="p-1">
+                                <form method="POST" action="{{ route('attendance.logout') }}" class="p-1.5">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-2xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
                                         Keluar dari Panel
                                     </button>
                                 </form>
