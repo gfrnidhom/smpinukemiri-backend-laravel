@@ -11,6 +11,11 @@
                 </svg>
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari {{ strtolower($config['label']) }}..." class="shadcn-input w-60 pl-9" />
             </div>
+            @if($resource === 'students')
+                <button type="button" wire:click="openImportModal" class="shadcn-btn-gold">
+                    Import Excel &amp; QR
+                </button>
+            @endif
             <button type="button" wire:click="openCreate" class="shadcn-btn-primary">
                 + Tambah {{ $config['singular'] }}
             </button>
@@ -196,6 +201,93 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Modal Import Excel Siswa + Auto Generate QR Code --}}
+    @if($showImportModal && $resource === 'students')
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/45 backdrop-blur-xs overflow-y-auto">
+            <div class="shadcn-card w-full max-w-xl overflow-hidden bg-white shadow-2xl">
+                <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-900">Import Data Siswa dari Excel</h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">Mendukung format .xlsx &amp; .csv (otomatis membuat QR Code setiap siswa)</p>
+                    </div>
+                    <button type="button" wire:click="$set('showImportModal', false)" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 text-lg">&times;</button>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    {{-- Step 1: Download Template --}}
+                    <div class="rounded-2xl bg-[#F4F5F7] p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <p class="text-xs font-bold text-zinc-900">1. Unduh Template Resmi (.xlsx)</p>
+                            <p class="text-[11px] text-zinc-500">Berisi seluruh kolom database siswa (NIS, Nama, Kelas, JK, Tgl Lahir, Email, HP, Alamat, Status, QR Token).</p>
+                        </div>
+                        <button type="button" wire:click="downloadStudentTemplate" class="shadcn-btn-outline h-9 px-4 text-xs shrink-0">
+                            Unduh Template .xlsx
+                        </button>
+                    </div>
+
+                    {{-- Step 2: Upload Form --}}
+                    <form wire:submit="importStudents" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">2. Unggah File Excel (.xlsx) atau CSV</label>
+                            <input type="file"
+                                   wire:model="importFile"
+                                   accept=".xlsx,.csv,.txt"
+                                   class="block w-full text-xs text-zinc-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#18181B] file:text-white hover:file:bg-zinc-800 cursor-pointer" />
+                            @error('importFile')
+                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                            @enderror
+                            <p class="mt-1.5 text-[11px] text-zinc-400">
+                                Kosongkan kolom <code>qr_token</code> agar sistem membuatkan kode QR unik secara otomatis. Nama kelas baru yang belum ada akan dibuat otomatis.
+                            </p>
+                        </div>
+
+                        @if($importSummary)
+                            <div class="rounded-2xl bg-[#ECFCCB] border border-lime-200 p-4 space-y-2 text-xs text-[#365314]">
+                                <div class="font-bold">Hasil Import Data Siswa:</div>
+                                <div class="grid grid-cols-3 gap-2 text-center">
+                                    <div class="rounded-xl bg-white/80 p-2">
+                                        <p class="text-[10px] text-zinc-500">Siswa Baru</p>
+                                        <p class="num text-base font-extrabold text-zinc-900">{{ $importSummary['created'] }}</p>
+                                    </div>
+                                    <div class="rounded-xl bg-white/80 p-2">
+                                        <p class="text-[10px] text-zinc-500">Diperbarui</p>
+                                        <p class="num text-base font-extrabold text-zinc-900">{{ $importSummary['updated'] }}</p>
+                                    </div>
+                                    <div class="rounded-xl bg-white/80 p-2">
+                                        <p class="text-[10px] text-zinc-500">QR Dibuat</p>
+                                        <p class="num text-base font-extrabold text-[#365314]">{{ $importSummary['qr_generated'] }}</p>
+                                    </div>
+                                </div>
+                                @if(! empty($importSummary['errors']))
+                                    <ul class="list-disc pl-4 text-rose-700 space-y-0.5 pt-1">
+                                        @foreach($importSummary['errors'] as $err)
+                                            <li>{{ $err }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                                <div class="pt-1">
+                                    <a href="{{ route('attendance.id-cards') }}" wire:navigate class="font-bold underline text-zinc-900">
+                                        Lihat &amp; Cetak Kartu Pelajar QR &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
+                            <button type="button" wire:click="$set('showImportModal', false)" class="shadcn-btn-outline">
+                                Tutup
+                            </button>
+                            <button type="submit" class="shadcn-btn-primary" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="importStudents">Mulai Import &amp; Buat QR</span>
+                                <span wire:loading wire:target="importStudents">Memproses...</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     @endif

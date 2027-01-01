@@ -1,7 +1,14 @@
 <div class="space-y-6">
-    <div>
-        <h2 class="text-xl font-semibold tracking-tight text-zinc-900">Data & Detail Siswa</h2>
-        <p class="text-sm text-zinc-500">Klik nama siswa untuk melihat biodata lengkap, statistik kehadiran, dan heatmap per tanggal.</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="text-xl font-bold tracking-tight text-zinc-900">Data &amp; Detail Siswa</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Klik nama siswa untuk melihat biodata lengkap, statistik kehadiran, dan heatmap per tanggal.</p>
+        </div>
+        @can('manage-admin-resources')
+            <a href="{{ route('admin.resource', ['resource' => 'students']) }}" wire:navigate class="shadcn-btn-gold h-9 text-xs">
+                Import Excel &amp; Kelola Siswa
+            </a>
+        @endcan
     </div>
 
     {{-- Filters --}}

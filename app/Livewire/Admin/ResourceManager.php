@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Actions\Students\ImportStudentsFromSpreadsheetAction;
 use App\Models\Teacher;
 use App\Services\TeacherAccountService;
 use App\Support\AdminResourceRegistry;
@@ -13,6 +14,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[Layout('layouts.attendance')]
 class ResourceManager extends Component
@@ -29,6 +31,9 @@ class ResourceManager extends Component
     public array $form = [];
     public array $uploads = [];
     public ?string $flashMessage = null;
+    public bool $showImportModal = false;
+    public $importFile = null;
+    public ?array $importSummary = null;
 
     public function mount(string $resource): void
     {
@@ -184,6 +189,59 @@ class ResourceManager extends Component
             $record->delete();
             $this->flashMessage = "{$this->config['singular']} berhasil dihapus.";
         }
+    }
+
+    public function openImportModal(): void
+    {
+        Gate::authorize('manage-admin-resources');
+        if ($this->resource !== 'students') {
+            return;
+        }
+
+        $this->resetValidation();
+        $this->importFile = null;
+        $this->importSummary = null;
+        $this->showImportModal = true;
+    }
+
+    public function downloadStudentTemplate(): StreamedResponse
+    {
+        Gate::authorize('manage-admin-resources');
+
+        $binary = ImportStudentsFromSpreadsheetAction::buildTemplateXlsxBinary();
+
+        return response()->streamDownload(function () use ($binary) {
+            echo $binary;
+        }, 'template-import-siswa-smpnu.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function importStudents(): void
+    {
+        Gate::authorize('manage-admin-resources');
+        if ($this->resource !== 'students') {
+            return;
+        }
+
+        $this->validate([
+            'importFile' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
+        ], [
+            'importFile.required' => 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+            'importFile.mimes' => 'Format file harus .xlsx atau .csv.',
+            'importFile.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $ext = $this->importFile->getClientOriginalExtension();
+        $summary = app(ImportStudentsFromSpreadsheetAction::class)->execute(
+            $this->importFile->getRealPath(),
+            $ext
+        );
+
+        $this->importSummary = $summary;
+        $this->importFile = null;
+        $this->flashMessage = "Import selesai: {$summary['created']} siswa baru, {$summary['updated']} diperbarui, {$summary['qr_generated']} QR Code dibuat otomatis.";
+        $this->resetPage();
     }
 
     public function syncTeacherAccount(int $teacherId): void
